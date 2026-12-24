@@ -1,0 +1,329 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --ink: #11100f;
+  --paper: #fffefa;
+  --red: #c8101e;
+  --gold: #c9ae78;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+::selection {
+  color: #fff;
+  background: var(--red);
+}
+
+/* Language-aware typography for the hero */
+.hero-fa,
+.hero-en {
+  font-family: var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.hero-ar {
+  font-family: var(--font-cairo), Tahoma, Arial, sans-serif;
+}
+
+/* Individual font classes — add one to any element to choose its font */
+.font-vazirmatn {
+  font-family: var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-cairo {
+  font-family: var(--font-cairo), Tahoma, Arial, sans-serif;
+}
+
+.font-anton {
+  font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+}
+
+.font-titr-stencil {
+  font-family: var(--font-titr-stencil), var(--font-anton), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-titr-zebr {
+  font-family: var(--font-titr-zebr), var(--font-vazirmatn), var(--font-cairo), Tahoma, Arial, sans-serif;
+}
+
+/* Extra fonts from /font (registered in app/fonts.ts) */
+.font-against-myself {
+  font-family: var(--font-against-myself), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-amiri {
+  font-family: var(--font-amiri), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-aref-ruqaa {
+  font-family: var(--font-aref-ruqaa), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-beograd {
+  font-family: var(--font-beograd), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-bopollux {
+  font-family: var(--font-bopollux), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-neo-bopollux {
+  font-family: var(--font-neo-bopollux), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-degrassi {
+  font-family: var(--font-degrassi), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-degrassi-front {
+  font-family: var(--font-degrassi-front), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-degrassi-back {
+  font-family: var(--font-degrassi-back), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-diavolo {
+  font-family: var(--font-diavolo), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-don-graffiti {
+  font-family: var(--font-don-graffiti), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-eater {
+  font-family: var(--font-eater), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-edo-sz {
+  font-family: var(--font-edo-sz), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-graffiti-desiderium {
+  font-family: var(--font-graffiti-desiderium), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-graffonti-3d-drop {
+  font-family: var(--font-graffonti-3d-drop), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-graffonti-atomic-bomb {
+  font-family: var(--font-graffonti-atomic-bomb), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-graffonti-gradient-fill {
+  font-family: var(--font-graffonti-gradient-fill), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-hoax-vandal {
+  font-family: var(--font-hoax-vandal), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-hvd-peace {
+  font-family: var(--font-hvd-peace), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-jacquard-24 {
+  font-family: var(--font-jacquard-24), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-johnny-cyanide {
+  font-family: var(--font-johnny-cyanide), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-lalezar {
+  font-family: var(--font-lalezar), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-lateef {
+  font-family: var(--font-lateef), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-maelstrom {
+  font-family: var(--font-maelstrom), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-most-wazted {
+  font-family: var(--font-most-wazted), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-noto-nastaliq-urdu {
+  font-family: var(--font-noto-nastaliq-urdu), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-oi {
+  font-family: var(--font-oi), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-permanent-marker {
+  font-family: var(--font-permanent-marker), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-punk-kid {
+  font-family: var(--font-punk-kid), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-rakkas {
+  font-family: var(--font-rakkas), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-sotra {
+  font-family: var(--font-sotra), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+.font-street-toxic {
+  font-family: var(--font-street-toxic), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+}
+
+/* Tileable site backgrounds (applied to page/sections; hero keeps its own) */
+.site-bg-2,
+.site-bg-3,
+.site-bg-4 {
+  background-color: #080808;
+  background-repeat: repeat;
+  background-size: 836px auto;
+}
+
+.site-bg-2 {
+  background-image: url("/site-background-2.png");
+}
+
+.site-bg-3 {
+  background-image: url("/site-background-3.png");
+}
+
+.site-bg-4 {
+  background-image: url("/site-background-4.png");
+}
+
+/* Hero motion */
+.hero-rise {
+  animation: hero-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-delay-1 {
+  animation-delay: 90ms;
+}
+
+.hero-delay-2 {
+  animation-delay: 180ms;
+}
+
+.hero-delay-3 {
+  animation-delay: 270ms;
+}
+
+.hero-delay-4 {
+  animation-delay: 360ms;
+}
+
+.hero-portrait-in {
+  animation: hero-portrait-in 1.15s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.hero-seal-spin {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  animation: hero-spin 28s linear infinite;
+}
+
+.hero-torn-edge {
+  clip-path: polygon(
+    0 48%,
+    2% 22%,
+    5% 46%,
+    8% 18%,
+    11% 50%,
+    15% 28%,
+    19% 52%,
+    23% 20%,
+    27% 44%,
+    31% 26%,
+    36% 54%,
+    40% 22%,
+    44% 45%,
+    48% 16%,
+    52% 50%,
+    57% 30%,
+    61% 52%,
+    66% 20%,
+    70% 46%,
+    75% 26%,
+    79% 54%,
+    83% 24%,
+    87% 48%,
+    91% 20%,
+    95% 46%,
+    100% 24%,
+    100% 100%,
+    0 100%
+  );
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-portrait-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hero-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

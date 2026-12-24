@@ -1,0 +1,47 @@
+.section {
+  position: relative;
+  display: grid;
+  min-height: clamp(430px, 61vw, 700px);
+  padding: 72px 8%;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: #fffefa;
+  background-image:
+    radial-gradient(ellipse at 7% 17%, rgba(198, 174, 131, 0.13), transparent 26%),
+    radial-gradient(ellipse at 92% 83%, rgba(198, 174, 131, 0.13), transparent 23%),
+    linear-gradient(129deg, transparent 0 10%, rgba(194, 184, 165, 0.17) 10.1%, transparent 10.35% 100%),
+    linear-gradient(151deg, transparent 0 87%, rgba(194, 184, 165, 0.18) 87.1%, transparent 87.35% 100%);
+}
+
+.section::before {
+  position: absolute;
+  z-index: -1;
+  inset: 4px;
+  border: 4px solid transparent;
+  background:
+    linear-gradient(#fffefa, #fffefa) padding-box,
+    linear-gradient(135deg, #d7c69f, #fffefa 18%, #c9b27f 34%, #fffefa 48%, #d2c19a 67%, #fffefa 82%, #c7b58d) border-box;
+  content: "";
+  pointer-events: none;
+  clip-path: polygon(0 1%, 11% 0.4%, 19% 1.2%, 31% 0.5%, 45% 1.1%, 58% 0.3%, 70% 1%, 82% 0.4%, 100% 1%, 99.5% 15%, 100% 30%, 99.4% 44%, 100% 57%, 99.5% 73%, 100% 88%, 99% 100%, 84% 99.4%, 72% 100%, 57% 99.5%, 43% 100%, 28% 99.3%, 14% 100%, 0 99%, 0.6% 84%, 0 69%, 0.5% 53%, 0 37%, 0.6% 21%);
+}
+
+.bookingAnchor {
+  position: absolute;
+  top: 0;
+}
+
+@media (width <= 1024px) {
+  .section {
+    min-height: 470px;
+    padding: 64px 7%;
+  }
+}
+
+@media (width < 640px) {
+  .section {
+    min-height: 440px;
+    padding: 56px 8%;
+  }
+}

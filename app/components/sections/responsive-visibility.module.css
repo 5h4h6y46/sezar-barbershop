@@ -1,0 +1,28 @@
+.desktop {
+  display: block;
+}
+
+.tablet,
+.mobile {
+  display: none;
+}
+
+@media (640px <= width <= 1024px) {
+  .desktop {
+    display: none;
+  }
+
+  .tablet {
+    display: block;
+  }
+}
+
+@media (width < 640px) {
+  .desktop {
+    display: none;
+  }
+
+  .mobile {
+    display: block;
+  }
+}
