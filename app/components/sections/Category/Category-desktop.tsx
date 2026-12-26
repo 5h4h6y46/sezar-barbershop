@@ -1,24 +1,63 @@
 "use client";
 
+import Link from "next/link";
+import { ui } from "@/app/content/ui";
+import { useLanguage } from "../../providers/LanguageProvider";
 
+const tiles = {
+  fa: [
+    { src: "/assets/rang-o-style.png", href: "/hair-color", label: "رنگ و استایل مو" },
+    { src: "/assets/fade-o-cut.png", href: "/hairstyles", label: "فید و کات" },
+    { src: "/assets/baft-o-dred.png", href: "/hairstyle-journal", label: "بافت و درد" },
+    { src: "/assets/products.png", href: "/shop", label: "محصولات حالت‌دهنده" },
+  ],
+  en: [
+    { src: "/assets/rang-o-style.png", href: "/hair-color", label: "Hair color & style" },
+    { src: "/assets/fade-o-cut.png", href: "/hairstyles", label: "Fades & cuts" },
+    { src: "/assets/baft-o-dred.png", href: "/hairstyle-journal", label: "Texture & dreadlocks" },
+    { src: "/assets/products.png", href: "/shop", label: "Styling products" },
+  ],
+  ar: [
+    { src: "/assets/rang-o-style.png", href: "/hair-color", label: "صبغة وأناقة الشعر" },
+    { src: "/assets/fade-o-cut.png", href: "/hairstyles", label: "قصات وتحديد" },
+    { src: "/assets/baft-o-dred.png", href: "/hairstyle-journal", label: "تجعيد وضفائر" },
+    { src: "/assets/products.png", href: "/shop", label: "منتجات التصفيف" },
+  ],
+} as const;
 
 export function CategoryDesktop() {
+  const { language } = useLanguage();
+  const t = ui[language];
 
-
-    return (
-        <section id="services" className="mt-[2%]  place-items-center">
-            <h2 className="text-white">
-                خدمات
-            </h2>
-            <div className="grid flex grid-flow-col  gap-0 mt-[2%] pb-[10%]">
-                <img src="/assets/rang-o-style.png" alt="" className="w-[90%] h-auto" />
-                <img src="/assets/fade-o-cut.png" alt="" className="w-[90%] h-auto"/>
-                <img src="/assets/baft-o-dred.png" alt="" className="w-[90%] h-auto"/>
-                <img src="/assets/products.png" alt="" className="w-[90%] h-auto"/>
-
-            </div>
-        </section>
-
-    );
-
+  return (
+    <section
+      aria-label={t.home.servicesEyebrow}
+      className="mx-auto w-[calc(100%_-_2rem)] max-w-[1240px] border-t border-white/10 py-8 sm:w-[calc(100%_-_3rem)] lg:py-10"
+    >
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" dir="ltr">
+        {tiles[language].map((tile) => (
+          <Link
+            aria-label={tile.label}
+            className="group relative block overflow-hidden border border-white/10 bg-[#0c0b0a] transition-colors hover:border-[#c8101e]/70"
+            href={tile.href}
+            key={tile.src}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              alt={tile.label}
+              className="block aspect-[500/233] h-auto w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+              decoding="async"
+              loading="lazy"
+              src={tile.src}
+            />
+            {language !== "fa" && (
+              <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent px-3 pb-2.5 pt-10 text-[12px] font-extrabold text-white">
+                {tile.label}
+              </span>
+            )}
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
 }

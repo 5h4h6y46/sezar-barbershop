@@ -1,0 +1,38 @@
+{
+  "en": {
+    "h1": "Welcome to Sezar Men's Barbershop",
+    "description": "Sezar Men's Barbershop in Shiraz — haircuts, hair color, braiding and professional grooming. Quick online booking and direct contact with our barbers.",
+    "blocks": [
+      "For direct contact with the desired barber, click on the name",
+      "✂️ Sezar Men's Barbershop in Shiraz, a reliable choice for stylish haircuts, professional hair coloring, and detailed grooming.",
+      "Our team, with years of experience and the use of the best products, is ready to provide distinctive services tailored to your taste.",
+      "🌐 Official website · 📍 Shiraz · 📞 Immediate contact"
+    ],
+    "images": [
+      "Sezar Barbershop logo",
+      "imansezar",
+      "Arc Barber",
+      "MD Barber",
+      "mosio",
+      "HS Barber"
+    ]
+  },
+  "ar": {
+    "h1": "مرحبًا بكم في صالون سيزار للرجال",
+    "description": "صالون سيزار للرجال في شيراز — قصّات الشعر والصبغات والضفائر وخدمات الحلاقة الاحترافية. احجز موعدك سريعًا أونلاين أو تواصل مباشرة مع الحلاقين.",
+    "blocks": [
+      "للتواصل المباشر مع الحلاق المطلوب، اضغط على الاسم",
+      "✂️ صالون سيزار للرجال في شيراز، خيار موثوق لتسريحات الشعر الأنيقة، وصبغ الشعر الاحترافي، والحلاقة بدقة.",
+      "فريقنا بخبرة سنوات واستخدامه أفضل المنتجات، جاهز لتقديم خدمات مميزة تناسب ذوقك.",
+      "🌐 الموقع الرسمي · 📍 شيراز · 📞 تواصل فوري"
+    ],
+    "images": [
+      "شعار صالون سيزار",
+      "imansezar",
+      "Arc Barber",
+      "MD Barber",
+      "mosio",
+      "HS Barber"
+    ]
+  }
+}

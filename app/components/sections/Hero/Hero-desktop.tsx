@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { HeaderPortraitLine } from "../../layout/Header/SiteHeader";
 import { useLanguage, type Language } from "../../providers/LanguageProvider";
 
@@ -168,6 +167,8 @@ export function HeroDesktop() {
 
           <img
             className="absolute right-[10%] -bottom-[2%] z-40 w-auto h-[105%] object-contain [filter:drop-shadow(-28px_0_38px_rgba(0,0,0,0.42))]"
+            decoding="async"
+            fetchPriority="high"
             src="/assets/design/sezar/hero-portrait.webp"
             alt={copy.portraitAlt}
           />
@@ -252,6 +253,118 @@ export function HeroDesktop() {
           </div>
 
 
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Compact hero for phones and tablets (below 1025px): same copy, part fonts
+ * and image language as the desktop hero, laid out for narrow screens.
+ */
+export function HeroCompact() {
+  const { language } = useLanguage();
+  const copy = heroCopy[language];
+  const isEnglish = language === "en";
+  const font = (part: HeroPart) => partFonts[part][language];
+  const directionClass = isEnglish
+    ? "[direction:ltr]"
+    : "[direction:rtl]";
+
+  return (
+    <section
+      aria-label={copy.section}
+      className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden border-b-2 border-white/20 bg-[#080808] bg-[url('/assets/hero-bg-1.png')] bg-cover bg-center px-5 pb-[92px] pt-[140px] [direction:ltr] min-[1025px]:hidden sm:px-8 sm:pb-14"
+      id="home-mobile"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        aria-hidden="true"
+        alt=""
+        className="pointer-events-none absolute -bottom-6 left-1/2 -z-10 h-[70%] w-auto max-w-none -translate-x-1/2 object-contain opacity-80 min-[700px]:bottom-0 min-[700px]:left-auto min-[700px]:right-[4%] min-[700px]:h-[88%] min-[700px]:translate-x-0"
+        decoding="async"
+        fetchPriority="high"
+        src="/assets/design/sezar/hero-portrait.webp"
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        aria-hidden="true"
+        alt=""
+        className="pointer-events-none absolute -top-6 left-1/2 -z-10 h-auto w-[130%] -translate-x-1/2 object-cover opacity-40 mix-blend-color"
+        src="/assets/design/sezar/lkkl.png"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(6,6,6,0.82)_0%,rgba(6,6,6,0.42)_30%,rgba(6,6,6,0.72)_62%,rgba(6,6,6,0.97)_100%)]"
+      />
+
+      <div
+        className={`relative w-full max-w-[560px] min-[700px]:max-w-[48%] ${
+          isEnglish
+            ? "self-start text-left"
+            : "self-end text-right min-[700px]:self-start"
+        } ${directionClass}`}
+      >
+        <p
+          className={`mb-4 flex items-center gap-2.5 text-[11px] text-[#dfc08c] ${
+            isEnglish
+              ? "uppercase tracking-[0.2em]"
+              : "tracking-[0.08em]"
+          } ${font("eyebrow")}`}
+        >
+          <span
+            aria-hidden="true"
+            className="h-[2px] w-7 shrink-0 bg-[linear-gradient(90deg,#c8101e_0%,#ff4b55_100%)]"
+          />
+          {copy.eyebrow}
+        </p>
+
+        <h1
+          className={`m-0 text-[#f7f3ed] [text-shadow:0_12px_34px_rgba(0,0,0,0.5)] ${
+            isEnglish
+              ? "text-[clamp(38px,10.5vw,62px)] leading-[1.18] tracking-[-0.03em]"
+              : "text-[clamp(40px,11.5vw,68px)] leading-[1.22]"
+          } ${font("headline")}`}
+        >
+          {copy.headlineFirst}
+          <br />
+          <span className="text-[#e01625] [text-shadow:0_12px_34px_rgba(200,16,30,0.32)]">
+            {copy.headlineSecond}
+          </span>
+        </h1>
+
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          alt=""
+          aria-hidden="true"
+          className={`my-3 block h-auto w-[150px] opacity-95 sm:w-[190px] ${
+            isEnglish ? "mr-auto" : "ml-auto min-[700px]:ml-0 min-[700px]:mr-auto"
+          }`}
+          height={90}
+          src="/assets/design/red-brush.svg"
+          width={640}
+        />
+
+        <p
+          className={`m-0 text-[14px] leading-[1.8] text-[#d6d0c6] sm:text-[16px] ${font("location")}`}
+        >
+          {copy.location}
+        </p>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            className={`inline-flex min-h-[48px] items-center justify-center bg-[#c8101e] px-6 text-[13px] text-white shadow-[0_16px_38px_-14px_rgba(200,16,30,0.85)] transition-colors hover:bg-[#e01625] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfc08c] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808] ${font("buttons")}`}
+            href="#booking"
+          >
+            {copy.book}
+          </a>
+          <a
+            className={`inline-flex min-h-[48px] items-center justify-center border border-white/30 bg-white/[0.04] px-5 text-[13px] text-white/90 backdrop-blur-[2px] transition-colors hover:border-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfc08c] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808] ${font("buttons")}`}
+            href="#services"
+          >
+            {copy.services}
+          </a>
         </div>
       </div>
     </section>
