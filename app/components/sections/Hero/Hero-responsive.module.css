@@ -1,0 +1,44 @@
+/*
+ * Visibility for the three hero compositions.
+ *
+ * - Desktop: 1025px and up.
+ * - Tablet: 640px–1024px, but only while it is wide enough for the portrait
+ *   and the copy to sit side by side without colliding (landscape tablets).
+ *   Portrait tablets and short landscape phones fall through to mobile.
+ * - Mobile: below 640px, plus portrait / narrow tablets.
+ */
+.desktop {
+  display: none;
+}
+
+.tablet {
+  display: none;
+}
+
+.mobile {
+  display: flex;
+}
+
+@media (min-width: 1025px) {
+  .desktop {
+    display: block;
+  }
+
+  .mobile {
+    display: none;
+  }
+}
+
+/* The desktop composition stops fitting once the portrait's left edge reaches
+   the copy column. With the tablet portrait pulled slightly in from the right
+   edge, the copy and the portrait stay apart at 4:3 and wider from 600px tall;
+   narrower, shorter or portrait tablets fall back to the mobile composition. */
+@media (min-width: 640px) and (max-width: 1024px) and (min-aspect-ratio: 4/3) and (min-height: 600px) {
+  .tablet {
+    display: block;
+  }
+
+  .mobile {
+    display: none;
+  }
+}
