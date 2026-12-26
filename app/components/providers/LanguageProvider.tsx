@@ -7,8 +7,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import type { Language } from "@/app/content/types";
 
-export type Language = "fa" | "en" | "ar";
+export type { Language };
 
 type LanguageContextValue = {
   language: Language;

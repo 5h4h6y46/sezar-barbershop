@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { Anton, Cairo, Vazirmatn } from "next/font/google";
 import localFont from "next/font/local";
 import { fontVariables } from "./fonts";
+import { SiteFooter } from "./components/layout/Footer/SiteFooter";
 import { SiteHeader } from "./components/layout/Header/SiteHeader";
 import { LanguageProvider } from "./components/providers/LanguageProvider";
+import { SITE_URL } from "./content/types";
 import "./globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -42,8 +44,18 @@ const titrZebr = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "سزار | آرایشگاه مردانه",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "سزار | آرایشگاه مردانه",
+    template: "%s | سزار",
+  },
   description: "آرایشگاه مردانه سزار؛ استایل حرفه‌ای در شیراز و کیش.",
+  applicationName: "سزار",
+  openGraph: {
+    type: "website",
+    locale: "fa_IR",
+    siteName: "آرایشگاه مردانه سزار",
+  },
 };
 
 export default function RootLayout({
@@ -61,6 +73,7 @@ export default function RootLayout({
         <LanguageProvider>
           <SiteHeader />
           {children}
+          <SiteFooter />
         </LanguageProvider>
       </body>
     </html>

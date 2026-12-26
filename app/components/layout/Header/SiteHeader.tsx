@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { ui } from "@/app/content/ui";
 import { useLanguage, type Language } from "../../providers/LanguageProvider";
 
 const languages: { code: Language; label: string }[] = [
@@ -12,40 +14,9 @@ const languages: { code: Language; label: string }[] = [
 ];
 
 const navigationLinkClass =
-  "border-b border-transparent py-2 font-bold text-white/80 transition-colors hover:border-[#c8101e] hover:text-white";
+  "whitespace-nowrap border-b-2 border-transparent py-2 font-bold text-white/75 transition-colors hover:border-[#c8101e] hover:text-white";
 
-const headerCopy = {
-  fa: {
-    home: "خانه",
-    services: "خدمات",
-    gallery: "گالری",
-    locations: "شعبه‌ها",
-    booking: "رزرو وقت",
-    bookingShort: "رزرو وقت",
-    language: "انتخاب زبان",
-    navigation: "ناوبری اصلی",
-  },
-  en: {
-    home: "Home",
-    services: "Services",
-    gallery: "Gallery",
-    locations: "Locations",
-    booking: "Book an appointment",
-    bookingShort: "Book now",
-    language: "Choose language",
-    navigation: "Main navigation",
-  },
-  ar: {
-    home: "الرئيسية",
-    services: "الخدمات",
-    gallery: "المعرض",
-    locations: "الفروع",
-    booking: "احجز موعدًا",
-    bookingShort: "احجز",
-    language: "اختر اللغة",
-    navigation: "التنقل الرئيسي",
-  },
-} satisfies Record<Language, Record<string, string>>;
+const activeLinkClass = "border-[#c8101e] text-white";
 
 export function HeaderPortraitLine() {
   return (
@@ -58,11 +29,20 @@ export function HeaderPortraitLine() {
 
 export function SiteHeader() {
   const { language, setLanguage } = useLanguage();
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const languageMenuRef = useRef<HTMLDivElement>(null);
   const languageButtonRef = useRef<HTMLButtonElement>(null);
-  const copy = headerCopy[language];
+  const t = ui[language];
+
+  const navItems = [
+    { label: t.nav.home, href: "/", match: pathname === "/" },
+    { label: t.nav.services, href: "/#services" },
+    { label: t.nav.gallery, href: "/hairstyles", match: pathname === "/hairstyles" },
+    { label: t.groups.magazine, href: "/magazine", match: pathname.startsWith("/magazine") },
+    { label: t.nav.locations, href: "/#locations" },
+  ];
 
   useEffect(() => {
     const updateScrollState = () => setScrolled(window.scrollY > 12);
@@ -100,15 +80,18 @@ export function SiteHeader() {
         aria-expanded={menuOpen}
         aria-haspopup="menu"
         aria-controls="language-menu"
-        aria-label={copy.language}
+        aria-label={t.nav.language}
         className="inline-flex min-h-[38px] items-center gap-2 border border-white/35 px-3 text-[11px] font-bold text-white transition-colors hover:border-white/70 hover:bg-white/10"
         onClick={() => setMenuOpen((open) => !open)}
         ref={languageButtonRef}
         type="button"
+        dir="ltr"
       >
         <span aria-hidden="true">文</span>
         {language.toUpperCase()}
-        <span aria-hidden="true" className="text-[9px]">⌄</span>
+        <span aria-hidden="true" className="text-[9px]">
+          ⌄
+        </span>
       </button>
       {menuOpen && (
         <div
@@ -144,13 +127,14 @@ export function SiteHeader() {
     <Link
       className="flex shrink-0 items-center transition-transform duration-300 hover:scale-[1.03]"
       href="/"
-      aria-label="سزار"
+      aria-label={t.common.brand}
     >
       <Image
         src="/logo.png"
-        alt="سزار"
+        alt={t.common.brand}
         width={1536}
         height={1024}
+        priority
         className="h-[64px] w-auto brightness-110 max-[639px]:h-[52px]"
       />
     </Link>
@@ -158,41 +142,63 @@ export function SiteHeader() {
 
   const desktopNavigation = (
     <nav
-      aria-label={copy.navigation}
-      className={`hidden items-center gap-[clamp(20px,3vw,54px)] text-[14px] min-[1025px]:flex ${
+      aria-label={t.nav.navigation}
+      className={`hidden items-center gap-[clamp(18px,2.6vw,46px)] text-[14px] min-[1025px]:flex ${
         language === "en" ? "[direction:ltr]" : "[direction:rtl]"
       }`}
     >
-      <a className={navigationLinkClass} href="#home-desktop">{copy.home}</a>
-      <a className={navigationLinkClass} href="#services">{copy.services}</a>
-      <a className={navigationLinkClass} href="#gallery">{copy.gallery}</a>
-      <a className={navigationLinkClass} href="#locations">{copy.locations}</a>
+      {navItems.map((item) => (
+        <Link
+          aria-current={item.match ? "page" : undefined}
+          className={`${navigationLinkClass} ${item.match ? activeLinkClass : ""}`}
+          href={item.href}
+          key={item.href}
+        >
+          {item.label}
+        </Link>
+      ))}
     </nav>
   );
 
   const tabletNavigation = (
     <nav
-      aria-label={copy.navigation}
-      className={`hidden items-center gap-[clamp(15px,2.5vw,28px)] text-[12px] min-[640px]:max-[1024px]:flex ${
+      aria-label={t.nav.navigation}
+      className={`hidden items-center gap-[clamp(12px,2.2vw,24px)] text-[12px] min-[640px]:max-[1024px]:flex ${
         language === "en" ? "[direction:ltr]" : "[direction:rtl]"
       }`}
     >
-      <a className={navigationLinkClass} href="#home-desktop">{copy.home}</a>
-      <a className={navigationLinkClass} href="#services">{copy.services}</a>
-      <a className={navigationLinkClass} href="#locations">{copy.locations}</a>
+      {navItems
+        .filter((_, index) => index === 0 || index === 2 || index === 3)
+        .map((item) => (
+          <Link
+            aria-current={item.match ? "page" : undefined}
+            className={`${navigationLinkClass} ${item.match ? activeLinkClass : ""}`}
+            href={item.href}
+            key={item.href}
+          >
+            {item.label}
+          </Link>
+        ))}
     </nav>
   );
 
   const mobileNavigation = (
     <nav
-      aria-label={copy.navigation}
-      className={`order-3 flex w-full items-center justify-center gap-[clamp(14px,6vw,26px)] pt-2 text-[11px] min-[640px]:hidden ${
+      aria-label={t.nav.navigation}
+      className={`order-3 flex w-full items-center justify-center gap-[clamp(12px,4.5vw,24px)] pt-2 text-[11px] min-[640px]:hidden ${
         language === "en" ? "[direction:ltr]" : "[direction:rtl]"
       }`}
     >
-      <a className={navigationLinkClass} href="#home-desktop">{copy.home}</a>
-      <a className={navigationLinkClass} href="#services">{copy.services}</a>
-      <a className={navigationLinkClass} href="#locations">{copy.locations}</a>
+      {navItems.map((item) => (
+        <Link
+          aria-current={item.match ? "page" : undefined}
+          className={`${navigationLinkClass} !py-1 ${item.match ? activeLinkClass : ""}`}
+          href={item.href}
+          key={item.href}
+        >
+          {item.label}
+        </Link>
+      ))}
     </nav>
   );
 
@@ -204,20 +210,25 @@ export function SiteHeader() {
           : "border-b border-transparent bg-transparent max-[639px]:border-white/10 max-[639px]:bg-[#080808]/90 max-[639px]:backdrop-blur-xl"
       }`}
     >
-      <div className="mx-auto flex min-h-[72px] w-[calc(100%_-_4rem)] max-w-[1680px] items-center justify-between [direction:ltr] max-[639px]:min-h-[94px] max-[639px]:w-[calc(100%_-_2rem)] max-[639px]:flex-wrap max-[639px]:py-[10px] max-[639px]:pb-2 min-[640px]:max-[1024px]:min-h-[68px] min-[640px]:max-[1024px]:w-[calc(100%_-_3rem)]">
+      <div className="mx-auto flex min-h-[72px] w-[calc(100%_-_4rem)] max-w-[1520px] items-center justify-between [direction:ltr] max-[639px]:min-h-[94px] max-[639px]:w-[calc(100%_-_2rem)] max-[639px]:flex-wrap max-[639px]:py-[10px] max-[639px]:pb-2 min-[640px]:max-[1024px]:min-h-[68px] min-[640px]:max-[1024px]:w-[calc(100%_-_3rem)]">
         {logo}
         {desktopNavigation}
         {tabletNavigation}
         <div className="flex items-center gap-2 min-[640px]:gap-3">
           {languagePicker}
-          <a
+          <Link
             className="group inline-flex min-h-[42px] min-w-[132px] items-center justify-center gap-2 bg-[#c8101e] px-[15px] text-[12px] font-bold text-white transition-all hover:bg-[#a20d18] hover:shadow-[0_10px_30px_rgba(200,16,30,0.22)] max-[639px]:min-h-[34px] max-[639px]:min-w-[90px] max-[639px]:px-[9px] max-[639px]:text-[10px]"
-            href="#booking"
+            href="/booking"
           >
-            <span className="max-[639px]:hidden">{copy.booking}</span>
-            <span className="min-[640px]:hidden">{copy.bookingShort}</span>
-            <span aria-hidden="true" className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
-          </a>
+            <span className="max-[639px]:hidden">{t.nav.book}</span>
+            <span className="min-[640px]:hidden">{t.nav.bookShort}</span>
+            <span
+              aria-hidden="true"
+              className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            >
+              ↗
+            </span>
+          </Link>
         </div>
         {mobileNavigation}
       </div>
