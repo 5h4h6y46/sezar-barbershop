@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLanguage, type Language } from "@/app/components/providers/LanguageProvider";
 import { useDocumentMetadata } from "@/app/components/providers/useDocumentMetadata";
+import { ui } from "@/app/content/ui";
 import { HomeBackground } from "./components/sections/HomeBackground/HomeBackground";
 
 const copy: Record<
@@ -47,12 +48,14 @@ export default function NotFound() {
   const t = copy[language];
 
   useDocumentMetadata({
-    title: `404 | ${language === "en" ? "Sezar" : language === "ar" ? "سيزار" : "سزار"}`,
+    title: `404 | ${ui[language].common.brand}`,
+    siteName: ui[language].seo.siteName,
+    locale: ui[language].seo.ogLocale,
   });
 
   return (
     <main
-      className="site-bg-4 relative flex min-h-screen items-center overflow-x-clip bg-[#080808] text-white outline-none max-[639px]:pb-16"
+      className="site-bg-4 relative flex min-h-screen items-center overflow-x-clip bg-[#080808] pb-16 text-white outline-none desktop-mode:pb-0"
       dir={language === "en" ? "ltr" : "rtl"}
       id="main-content"
       lang={language}

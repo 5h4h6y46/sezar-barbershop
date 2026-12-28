@@ -7,8 +7,9 @@ import { CONTACT } from "@/app/content/types";
 import { useLanguage } from "../providers/LanguageProvider";
 
 /**
- * Persistent thumb-reachable call/book bar for small screens. Hidden on the
- * booking page where the same actions are already the main content.
+ * Persistent thumb-reachable call/book bar of the mobile version (phones,
+ * short landscape screens and portrait tablets). Hidden on the booking page
+ * where the same actions are already the main content.
  */
 export function MobileContactBar() {
   const { language } = useLanguage();
@@ -19,7 +20,7 @@ export function MobileContactBar() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-white/10 bg-[#0b0a09]/95 px-3 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] backdrop-blur-xl sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-white/10 bg-[#0b0a09]/95 px-3 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] backdrop-blur-xl desktop-mode:hidden"
       role="region"
       aria-label={t.page.quickActions}
     >

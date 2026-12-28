@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { getPage, magazineArticles, relatedFor } from "@/app/content/site";
-import {
-  articleJsonLd,
-  breadcrumbsJsonLd,
-  profileJsonLd,
-} from "@/app/content/structured-data";
-import { JsonLd } from "../seo/JsonLd";
+import { ui } from "@/app/content/ui";
 import { PageRenderer } from "./PageRenderer";
 
+// Server-rendered metadata is in Farsi (the default language) for every page
+// except the originally-Arabic article. Non-Farsi metadata is applied on the
+// client per selected language (`useDocumentMetadata`), and JSON-LD is rendered
+// language-aware from the layout (`SiteJsonLd` / `PageJsonLd`).
 export function pageMetadata(key: string): Metadata {
   const page = getPage(key);
   const isArticle = page.kind === "article";
@@ -21,9 +20,9 @@ export function pageMetadata(key: string): Metadata {
       title: page.seoTitle,
       description: page.description,
       url: page.path,
-      siteName: "آرایشگاه مردانه سزار",
+      siteName: ui.fa.seo.siteName,
       type: isArticle ? "article" : "website",
-      locale: page.key === "hair-transplant-ar" ? "ar_AR" : "fa_IR",
+      locale: ui[page.key === "hair-transplant-ar" ? "ar" : "fa"].seo.ogLocale,
       images: cover
         ? [{ url: cover.src, alt: cover.alt || page.h1 }]
         : undefined,
@@ -43,19 +42,14 @@ export function PageEntry({ pageKey }: { pageKey: string }) {
   const isMagazine = page.group === "magazine";
 
   return (
-    <>
-      <JsonLd data={breadcrumbsJsonLd(page)} />
-      {isArticle && <JsonLd data={articleJsonLd(page)} />}
-      {page.key === "about" && <JsonLd data={profileJsonLd(page)} />}
-      <PageRenderer
-        articles={
-          page.kind === "magazine" || (isArticle && isMagazine)
-            ? magazineArticles()
-            : undefined
-        }
-        page={page}
-        related={relatedFor(pageKey)}
-      />
-    </>
+    <PageRenderer
+      articles={
+        page.kind === "magazine" || (isArticle && isMagazine)
+          ? magazineArticles()
+          : undefined
+      }
+      page={page}
+      related={relatedFor(pageKey)}
+    />
   );
 }

@@ -2,6 +2,7 @@
 
 import { HeaderPortraitLine } from "../../layout/Header/SiteHeader";
 import { useHeroContent } from "./Hero-shared";
+import styles from "./Hero-responsive.module.css";
 
 type DesktopHeroLayoutProps = {
   className?: string;
@@ -10,8 +11,7 @@ type DesktopHeroLayoutProps = {
 
 /**
  * Side-by-side hero composition: portrait on the right, copy on the left.
- * Used by the desktop hero and by landscape tablets that still have enough
- * room for the portrait and the copy to sit next to each other.
+ * Used by the desktop hero on desktop screens and on landscape tablets.
  */
 export function DesktopHeroLayout({
   className = "",
@@ -45,7 +45,7 @@ export function DesktopHeroLayout({
             alt={copy.portraitAlt}
           />
         </div>
-        <div className="relative z-10 col-start-2 flex h-full min-h-0 flex-col justify-between gap-[clamp(20px,4vh,44px)] pb-[clamp(26px,4.2vh,42px)] pl-[max(6vw,calc((100vw_-_1480px)_/_2))] pr-[clamp(18px,2.6vw,44px)] pt-[calc(72px_+_clamp(36px,7vh,96px))] [direction:ltr]">
+        <div className="relative z-10 col-start-2 flex h-full min-h-0 flex-col justify-between gap-[clamp(20px,4vh,44px)] pb-[clamp(26px,4.2vh,42px)] pl-[max(6vw,calc((100vw_-_1480px)_/_2))] pr-[clamp(18px,2.6vw,44px)] pt-[calc(72px_+_clamp(36px,7vh,96px))] [@media(max-width:1024px)_and_(max-height:700px)]:pt-[calc(72px_+_clamp(18px,4.2vh,36px))] [direction:ltr]">
           <div
             className={`w-[min(43vw,620px)] max-w-full ${
               isEnglish
@@ -70,7 +70,7 @@ export function DesktopHeroLayout({
             <h1
               className={`m-0 text-[#f7f3ed] [text-shadow:0_14px_38px_rgba(0,0,0,0.4)] ${font("headline")} ${
                 isEnglish
-                  ? "text-[clamp(40px,min(4.6vw,7.6vh),68px)] leading-[1.25] tracking-[-0.03em]"
+                  ? "text-[clamp(40px,min(4.6vw,7.6vh),68px)] leading-[1.25] tracking-[-0.03em] [@media(max-width:1024px)_and_(max-height:700px)]:text-[clamp(38px,min(4.6vw,6.6vh),68px)]"
                   : "text-[clamp(42px,min(5.4vw,9vh),84px)] leading-[1.18] tracking-normal"
               }`}
             >
@@ -144,10 +144,5 @@ export function DesktopHeroLayout({
 }
 
 export function HeroDesktop() {
-  return (
-    <DesktopHeroLayout
-      className="hidden min-[1025px]:block"
-      id="home-desktop"
-    />
-  );
+  return <DesktopHeroLayout className={styles.desktop} id="home-desktop" />;
 }

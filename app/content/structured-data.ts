@@ -1,46 +1,51 @@
+import { ui } from "./ui";
 import {
   CONTACT,
   SITE_URL,
   shortTitle,
+  type Language,
   type SitePageData,
 } from "./types";
 
 const absolute = (path: string) =>
   path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 
-const groupLabels: Record<string, { label: string; href: string }> = {
-  hairstyles: { label: "مدل مو", href: "/hairstyles" },
-  magazine: { label: "مجله سزار", href: "/magazine" },
-  services: { label: "خدمات", href: "/#services" },
-  shop: { label: "فروشگاه", href: "/shop" },
-  branches: { label: "شعبه‌ها", href: "/#locations" },
+const groupLinks: Record<
+  string,
+  { labelKey: keyof typeof ui.fa.groups; href: string }
+> = {
+  hairstyles: { labelKey: "hairstyles", href: "/hairstyles" },
+  magazine: { labelKey: "magazine", href: "/magazine" },
+  services: { labelKey: "services", href: "/#services" },
+  shop: { labelKey: "shop", href: "/shop" },
+  branches: { labelKey: "branches", href: "/#locations" },
 };
 
 const barbershopId = `${SITE_URL}/#barbershop`;
 const websiteId = `${SITE_URL}/#website`;
 
-/** Site-wide LocalBusiness + WebSite structured data. */
-export function siteJsonLd() {
+/** Site-wide LocalBusiness + WebSite structured data in the given language. */
+export function siteJsonLd(language: Language = "fa") {
+  const { seo, home } = ui[language];
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "HairSalon",
         "@id": barbershopId,
-        name: "آرایشگاه مردانه سزار",
+        name: seo.siteName,
         alternateName: "Sezar Men's Barbershop",
         url: SITE_URL,
         logo: absolute("/logo.png"),
         image: absolute("/logo.png"),
-        description:
-          "آرایشگاه مردانه سزار در شیراز با بیش از ۲۰ سال تجربه؛ مدل مو، رنگ مو، بافت مو، گریم داماد و خدمات تخصصی آرایشگاه مردانه.",
+        description: home.pageDescription,
         telephone: CONTACT.phone,
         priceRange: "$$",
         currenciesAccepted: "IRR",
         address: {
           "@type": "PostalAddress",
-          addressLocality: "شیراز",
-          addressRegion: "فارس",
+          addressLocality: seo.cityShiraz,
+          addressRegion: seo.regionFars,
           addressCountry: "IR",
         },
         geo: {
@@ -71,19 +76,19 @@ export function siteJsonLd() {
           CONTACT.kishInstagram,
         ],
         areaServed: [
-          { "@type": "City", name: "شیراز" },
-          { "@type": "City", name: "کیش" },
+          { "@type": "City", name: seo.cityShiraz },
+          { "@type": "City", name: seo.cityKish },
         ],
         department: {
           "@type": "HairSalon",
           "@id": `${SITE_URL}/kish#branch`,
-          name: "آرایشگاه مردانه سزار — شعبه کیش",
+          name: seo.kishBranch,
           url: absolute("/kish"),
           telephone: CONTACT.kishPhone,
           address: {
             "@type": "PostalAddress",
-            addressLocality: "کیش",
-            addressRegion: "هرمزگان",
+            addressLocality: seo.cityKish,
+            addressRegion: seo.regionHormozgan,
             addressCountry: "IR",
           },
           openingHoursSpecification: [
@@ -108,23 +113,36 @@ export function siteJsonLd() {
         "@type": "WebSite",
         "@id": websiteId,
         url: SITE_URL,
-        name: "آرایشگاه مردانه سزار",
-        inLanguage: "fa-IR",
+        name: seo.siteName,
+        inLanguage: seo.inLanguage,
         publisher: { "@id": barbershopId },
       },
     ],
   };
 }
 
-/** BreadcrumbList matching the visible breadcrumb trail. */
-export function breadcrumbsJsonLd(page: SitePageData) {
+/**
+ * BreadcrumbList matching the visible breadcrumb trail.
+ * `page` is expected to be already localized for `language`.
+ */
+export function breadcrumbsJsonLd(
+  page: SitePageData,
+  language: Language = "fa",
+) {
+  const { nav, groups } = ui[language];
   const items: { name: string; item: string }[] = [
-    { name: "صفحه اصلی", item: absolute("/") },
+    { name: nav.home, item: absolute("/") },
   ];
-  const group = groupLabels[page.group];
-  if (group && group.href !== page.path && group.label !== shortTitle(page.h1)) {
+  const group = groupLinks[page.group];
+  const groupLabel = group ? groups[group.labelKey] : undefined;
+  if (
+    group &&
+    groupLabel &&
+    group.href !== page.path &&
+    groupLabel !== shortTitle(page.h1)
+  ) {
     items.push({
-      name: group.label,
+      name: groupLabel,
       item: absolute(group.href.split("#")[0] || "/"),
     });
   }
@@ -142,20 +160,24 @@ export function breadcrumbsJsonLd(page: SitePageData) {
   };
 }
 
-/** Article structured data for magazine entries. */
-export function articleJsonLd(page: SitePageData) {
+/**
+ * Article structured data for magazine entries.
+ * `page` is expected to be already localized for `language`.
+ */
+export function articleJsonLd(page: SitePageData, language: Language = "fa") {
+  const { seo, groups, common } = ui[language];
   const url = absolute(page.path);
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: page.h1,
     description: page.description,
-    inLanguage: "fa-IR",
+    inLanguage: seo.inLanguage,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,
     image: page.images.slice(0, 4).map((image) => absolute(image.src)),
-    ...(page.group === "magazine" ? { articleSection: "مجله سزار" } : {}),
-    author: { "@type": "Organization", name: "سزار", url: SITE_URL },
+    ...(page.group === "magazine" ? { articleSection: groups.magazine } : {}),
+    author: { "@type": "Organization", name: common.brand, url: SITE_URL },
     publisher: { "@id": barbershopId },
     ...(page.date
       ? { datePublished: page.date, dateModified: page.date }
@@ -163,8 +185,12 @@ export function articleJsonLd(page: SitePageData) {
   };
 }
 
-/** ProfilePage structured data for the barber profile page. */
-export function profileJsonLd(page: SitePageData) {
+/**
+ * ProfilePage structured data for the barber profile page.
+ * `page` is expected to be already localized for `language`.
+ */
+export function profileJsonLd(page: SitePageData, language: Language = "fa") {
+  const { seo } = ui[language];
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
@@ -172,9 +198,9 @@ export function profileJsonLd(page: SitePageData) {
     mainEntity: {
       "@type": "Person",
       "@id": `${SITE_URL}/about#person`,
-      name: "ایمان حاجت‌دوست",
-      alternateName: "ایمان سزار",
-      jobTitle: "آرایشگر حرفه‌ای",
+      name: seo.personName,
+      alternateName: seo.personAlternateName,
+      jobTitle: seo.jobTitle,
       url: absolute(page.path),
       image: page.images[0] ? absolute(page.images[0].src) : undefined,
       worksFor: { "@id": barbershopId },

@@ -1,17 +1,12 @@
 /*
- * Visibility for the three hero compositions.
+ * Visibility for the two hero compositions.
  *
- * - Desktop: 1025px and up.
- * - Tablet: 640px–1024px, but only while it is wide enough for the portrait
- *   and the copy to sit side by side without colliding (landscape tablets).
- *   Portrait tablets and short landscape phones fall through to mobile.
- * - Mobile: below 640px, plus portrait / narrow tablets.
+ * - Desktop composition: 1025px and up, plus landscape tablets in the tablet
+ *   range (640px–1024px, at least 600px tall, 4:3 or wider).
+ * - Mobile composition: everything else — phones, short landscape screens and
+ *   portrait tablets (narrower than 4:3).
  */
 .desktop {
-  display: none;
-}
-
-.tablet {
   display: none;
 }
 
@@ -19,7 +14,7 @@
   display: flex;
 }
 
-@media (min-width: 1025px) {
+@media (min-width: 1025px), (min-width: 640px) and (max-width: 1024px) and (min-height: 600px) and (min-aspect-ratio: 4/3) {
   .desktop {
     display: block;
   }
@@ -29,16 +24,192 @@
   }
 }
 
-/* The desktop composition stops fitting once the portrait's left edge reaches
-   the copy column. With the tablet portrait pulled slightly in from the right
-   edge, the copy and the portrait stay apart at 4:3 and wider from 600px tall;
-   narrower, shorter or portrait tablets fall back to the mobile composition. */
-@media (min-width: 640px) and (max-width: 1024px) and (min-aspect-ratio: 4/3) and (min-height: 600px) {
-  .tablet {
-    display: block;
+/* ---------------------------------------------------------------------------
+ * Portrait tablets (mobile version): 600px and wider, 760px and taller, taller
+ * than wide. The phone poster keeps its structure but every piece scales up
+ * for the larger canvas, with per-language type sizes.
+ * ------------------------------------------------------------------------- */
+@media (min-width: 600px) and (min-height: 760px) and (orientation: portrait) {
+  .mobile {
+    --hero-portrait: min(86vw, 900px, calc(100svh - 150px));
   }
 
+  .tpColumn {
+    gap: clamp(12px, 1.6svh, 20px);
+    padding-top: calc(72px + clamp(18px, 2.6svh, 34px));
+    padding-right: clamp(32px, 4.2vw, 56px);
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
+    padding-left: clamp(28px, 3.8vw, 52px);
+  }
+
+  .tpEyebrow {
+    margin-bottom: clamp(10px, 1.5svh, 18px);
+    gap: clamp(9px, 1.1vw, 12px);
+    font-size: clamp(13px, 1.8vw, 17px);
+  }
+
+  .tpEyebrowLine {
+    width: clamp(34px, 4.4vw, 52px);
+  }
+
+  .mobile[data-lang="en"] .tpTitle {
+    font-size: clamp(50px, 7.4vw, 78px);
+    line-height: 1.04;
+  }
+
+  .mobile[data-lang="fa"] .tpTitle {
+    font-size: clamp(54px, 8.8vw, 92px);
+    line-height: 1.1;
+  }
+
+  .mobile[data-lang="ar"] .tpTitle {
+    font-size: clamp(46px, 7.2vw, 76px);
+    line-height: 1.12;
+  }
+
+  .tpBrush {
+    width: clamp(180px, 26vw, 290px);
+    margin-top: clamp(10px, 1.6svh, 18px);
+  }
+
+  .tpLocation {
+    max-width: 11em;
+    margin-bottom: clamp(48px, 9svh, 108px);
+    border-left: 3px solid #c8101e;
+    padding-left: clamp(12px, 1.4vw, 18px);
+    font-size: clamp(16px, 2.3vw, 24px);
+    line-height: 1.55;
+  }
+
+  .mobile[data-lang="fa"] .tpLocation,
+  .mobile[data-lang="ar"] .tpLocation {
+    max-width: 10em;
+    font-size: clamp(17px, 2.4vw, 25px);
+  }
+
+  .tpStats {
+    gap: clamp(8px, 1vw, 14px);
+  }
+
+  .tpStatNumber {
+    font-size: clamp(46px, 6.2vw, 68px);
+  }
+
+  .tpStatDivider {
+    height: clamp(44px, 5.6vw, 66px);
+  }
+
+  .tpStatLabel {
+    gap: 3px;
+    font-size: clamp(13px, 1.8vw, 17px);
+    line-height: 1.45;
+  }
+
+  .tpBottomFade {
+    height: clamp(120px, 15svh, 190px);
+  }
+}
+
+/* Short, narrow portrait tablets (e.g. 600×760): keep the English headline
+ * clear of the hair by letting it scale down with the width. */
+@media (min-width: 600px) and (max-height: 820px) and (orientation: portrait) {
+  .mobile[data-lang="en"] .tpTitle {
+    font-size: clamp(42px, 7vw, 50px);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Squat landscape (mobile version): landscape screens narrower than 4:3 that
+ * still fall in the mobile version (600px+ wide and tall). Uses the compact
+ * side-by-side composition: copy column on the left, portrait on the right,
+ * headline flowing inline, stats pinned bottom-left.
+ * ------------------------------------------------------------------------- */
+@media (min-width: 600px) and (min-height: 600px) and (orientation: landscape) and (max-aspect-ratio: 4/3) {
   .mobile {
-    display: none;
+    --hero-portrait: min(62vw, 96svh, 780px);
+  }
+
+  .tpColumn {
+    justify-content: flex-start;
+    gap: clamp(10px, 2svh, 22px);
+    padding-top: calc(72px + clamp(16px, 3.4svh, 36px));
+    padding-right: calc(var(--hero-portrait) * 0.58 + 8px);
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
+    padding-left: clamp(24px, 3.4vw, 44px);
+  }
+
+  .tpEyebrow {
+    margin-bottom: clamp(10px, 1.6svh, 18px);
+    gap: clamp(9px, 1.1vw, 12px);
+    font-size: clamp(13px, 1.8vw, 17px);
+  }
+
+  .tpEyebrowLine {
+    width: clamp(34px, 4.4vw, 52px);
+  }
+
+  .mobile[data-lang="en"] .tpTitle {
+    font-size: clamp(30px, min(4.4vw, 6.4svh), 54px);
+    line-height: 1.06;
+  }
+
+  .mobile[data-lang="fa"] .tpTitle {
+    font-size: clamp(34px, min(5.4vw, 7.6svh), 68px);
+    line-height: 1.1;
+  }
+
+  .mobile[data-lang="ar"] .tpTitle {
+    font-size: clamp(30px, min(4.8vw, 6.8svh), 60px);
+    line-height: 1.12;
+  }
+
+  .tpBrush {
+    width: clamp(150px, 22vw, 260px);
+    margin-top: clamp(8px, 1.6svh, 16px);
+  }
+
+  .tpLocation {
+    max-width: none;
+    align-self: flex-start;
+    margin-top: clamp(14px, 3svh, 34px);
+    margin-bottom: 0;
+    border-left: 3px solid #c8101e;
+    padding-left: clamp(12px, 1.4vw, 18px);
+    font-size: clamp(15px, 1.9vw, 22px);
+    line-height: 1.5;
+  }
+
+  .mobile[data-lang="en"] .tpLocation {
+    align-self: flex-start;
+  }
+
+  .mobile[data-lang="fa"] .tpLocation,
+  .mobile[data-lang="ar"] .tpLocation {
+    align-self: flex-end;
+    max-width: none;
+    font-size: clamp(15px, 2vw, 23px);
+  }
+
+  .tpStats {
+    margin-top: auto;
+    gap: clamp(8px, 1vw, 14px);
+  }
+
+  .tpStatNumber {
+    font-size: clamp(36px, 4.8vw, 58px);
+  }
+
+  .tpStatDivider {
+    height: clamp(34px, 4.4vw, 54px);
+  }
+
+  .tpStatLabel {
+    gap: 3px;
+    font-size: clamp(12px, 1.5vw, 16px);
+    line-height: 1.45;
+  }
+
+  .tpBottomFade {
+    height: clamp(110px, 14svh, 170px);
   }
 }

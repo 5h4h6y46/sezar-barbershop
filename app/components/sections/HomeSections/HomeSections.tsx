@@ -79,6 +79,9 @@ export function HomeSections({
   useDocumentMetadata({
     title: home.pageTitle,
     description: home.pageDescription,
+    siteName: t.seo.siteName,
+    locale: t.seo.ogLocale,
+    imageAlt: t.seo.homeImageAlt,
   });
 
   return (

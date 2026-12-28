@@ -8,9 +8,11 @@ import { BackToTop } from "./components/layout/BackToTop";
 import { MobileContactBar } from "./components/layout/MobileContactBar";
 import { SkipLink } from "./components/layout/SkipLink";
 import { LanguageProvider } from "./components/providers/LanguageProvider";
-import { JsonLd } from "./components/seo/JsonLd";
-import { siteJsonLd } from "./content/structured-data";
-import { SITE_URL } from "./content/types";
+import { PageJsonLd } from "./components/seo/PageJsonLd";
+import { SiteJsonLd } from "./components/seo/SiteJsonLd";
+import { pages } from "./content/site";
+import { ui } from "./content/ui";
+import { SITE_URL, type SitePageData } from "./content/types";
 import "./globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -48,21 +50,36 @@ const titrZebr = localFont({
   adjustFontFallback: false,
 });
 
+// Server-rendered defaults are in Farsi (the default language); non-Farsi
+// metadata is applied on the client by `useDocumentMetadata`.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: "سزار | آرایشگاه مردانه",
     template: "%s | سزار",
   },
-  description:
-    "آرایشگاه مردانه سزار در شیراز با بیش از ۲۰ سال تجربه. خدمات مدل مو، رنگ مو، بافت مو و استفاده از محصولات ارگانیک. رزرو وقت و تماس با ما.",
-  applicationName: "سزار",
+  description: ui.fa.home.pageDescription,
+  applicationName: ui.fa.common.brand,
   openGraph: {
     type: "website",
-    locale: "fa_IR",
-    siteName: "آرایشگاه مردانه سزار",
+    locale: ui.fa.seo.ogLocale,
+    siteName: ui.fa.seo.siteName,
   },
 };
+
+// Only the fields needed for localized structured data are sent to the client
+// (text is resolved from the i18n registry, so body blocks/links are omitted).
+const jsonLdPages: Record<string, SitePageData> = Object.fromEntries(
+  Object.values(pages).map((page) => [
+    page.path,
+    {
+      ...page,
+      blocks: [],
+      links: [],
+      images: page.images.slice(0, 4),
+    },
+  ]),
+);
 
 export default function RootLayout({
   children,
@@ -83,8 +100,9 @@ export default function RootLayout({
           <SiteFooter />
           <MobileContactBar />
           <BackToTop />
+          <SiteJsonLd />
+          <PageJsonLd pages={jsonLdPages} />
         </LanguageProvider>
-        <JsonLd data={siteJsonLd()} />
       </body>
     </html>
   );

@@ -1238,7 +1238,7 @@ function ReadingProgress() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-[72px] z-40 h-[3px] bg-white/5 min-[640px]:max-[1024px]:top-[68px] max-[639px]:top-[94px]"
+      className="pointer-events-none fixed inset-x-0 top-[72px] z-40 h-[3px] bg-white/5"
     >
       <div
         className="h-full bg-gradient-to-l from-[#ff4b55] to-[#c8101e] transition-[width] duration-150 ease-out"
@@ -1277,13 +1277,14 @@ export function PageRenderer({
   const documentTitle =
     language === "fa" && page.key !== "hair-transplant-ar"
       ? page.seoTitle
-      : `${localizedPage.h1} | ${
-          language === "en" ? "Sezar" : language === "ar" ? "سيزار" : "سزار"
-        }`;
+      : `${localizedPage.h1} | ${t.common.brand}`;
 
   useDocumentMetadata({
     title: documentTitle,
     description: localizedPage.description,
+    siteName: t.seo.siteName,
+    locale: t.seo.ogLocale,
+    imageAlt: localizedPage.images[0]?.alt || localizedPage.h1,
   });
 
   const isArticle = localizedPage.kind === "article";

@@ -4,6 +4,7 @@ import { Hero } from "./components/sections/Hero/Hero";
 import { HomeBackground } from "./components/sections/HomeBackground/HomeBackground";
 import { HomeSections } from "./components/sections/HomeSections/HomeSections";
 import { getPage, magazineArticles } from "./content/site";
+import { ui } from "./content/ui";
 
 const homePage = getPage("home");
 const hairstylesPage = getPage("hairstyles");
@@ -18,8 +19,8 @@ export const metadata: Metadata = {
     title: homePage.seoTitle,
     description: homePage.description,
     url: "/",
-    siteName: "آرایشگاه مردانه سزار",
-    locale: "fa_IR",
+    siteName: ui.fa.seo.siteName,
+    locale: ui.fa.seo.ogLocale,
     type: "website",
     images: homeCover
       ? [{ url: homeCover.src, alt: homeCover.alt || homePage.h1 }]

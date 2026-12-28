@@ -30,7 +30,7 @@ export function SiteFooter() {
   return (
     <footer className="relative border-t border-white/10 bg-[#060606] text-white">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-[#c8101e]/70 to-transparent" />
-      <div className="mx-auto w-[calc(100%_-_2rem)] max-w-[1240px] py-12 max-[639px]:pb-24 sm:w-[calc(100%_-_3rem)] lg:py-16">
+      <div className="mx-auto w-[calc(100%_-_2rem)] max-w-[1240px] py-12 pb-24 desktop-mode:pb-12 sm:w-[calc(100%_-_3rem)] lg:py-16">
         <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr_1fr_0.85fr_1.1fr]">
           <div>
             <Link

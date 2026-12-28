@@ -30,10 +30,13 @@ export function HeaderPortraitLine() {
 export function SiteHeader() {
   const { language, setLanguage } = useLanguage();
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const languageMenuRef = useRef<HTMLDivElement>(null);
   const languageButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const t = ui[language];
 
   const navItems = [
@@ -49,6 +52,11 @@ export function SiteHeader() {
     { label: t.nav.locations, href: "/#locations" },
   ];
 
+  const closeMenus = () => {
+    setLanguageMenuOpen(false);
+    setMobileMenuOpen(false);
+  };
+
   useEffect(() => {
     const updateScrollState = () => setScrolled(window.scrollY > 12);
     updateScrollState();
@@ -57,17 +65,55 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
+    const closeOnHistoryNavigation = () => {
+      setLanguageMenuOpen(false);
+      setMobileMenuOpen(false);
+    };
+
+    window.addEventListener("popstate", closeOnHistoryNavigation);
+    return () => window.removeEventListener("popstate", closeOnHistoryNavigation);
+  }, []);
+
+  useEffect(() => {
     const closeOnOutsideClick = (event: PointerEvent) => {
       if (
         event.target instanceof Node &&
-        !languageMenuRef.current?.contains(event.target)
+        !headerRef.current?.contains(event.target)
       ) {
-        setMenuOpen(false);
+        setLanguageMenuOpen(false);
+        setMobileMenuOpen(false);
       }
     };
 
     document.addEventListener("pointerdown", closeOnOutsideClick);
     return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+
+      setMobileMenuOpen(false);
+      mobileMenuButtonRef.current?.focus();
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    // Same condition as the site-wide desktop-mode variant (see globals.css).
+    const desktopQuery = window.matchMedia(
+      "(min-width: 1025px), (min-width: 640px) and (max-width: 1024px) and (min-height: 600px) and (min-aspect-ratio: 4/3)",
+    );
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileMenuOpen(false);
+    };
+
+    desktopQuery.addEventListener("change", closeOnDesktop);
+    return () => desktopQuery.removeEventListener("change", closeOnDesktop);
   }, []);
 
   const languagePicker = (
@@ -76,12 +122,12 @@ export function SiteHeader() {
       ref={languageMenuRef}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
-          setMenuOpen(false);
+          setLanguageMenuOpen(false);
           languageButtonRef.current?.focus();
           return;
         }
         if (
-          menuOpen &&
+          languageMenuOpen &&
           ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)
         ) {
           const items = Array.from(
@@ -108,12 +154,15 @@ export function SiteHeader() {
       }}
     >
       <button
-        aria-expanded={menuOpen}
+        aria-expanded={languageMenuOpen}
         aria-haspopup="menu"
         aria-controls="language-menu"
         aria-label={t.nav.language}
-        className="inline-flex min-h-[38px] items-center gap-2 border border-white/35 px-3 text-[11px] font-bold text-white transition-colors hover:border-white/70 hover:bg-white/10"
-        onClick={() => setMenuOpen((open) => !open)}
+        className="inline-flex min-h-[42px] items-center gap-2 border border-white/35 px-3 text-[11px] font-bold text-white transition-colors hover:border-white/70 hover:bg-white/10 desktop-mode:min-h-[38px]"
+        onClick={() => {
+          setMobileMenuOpen(false);
+          setLanguageMenuOpen((open) => !open);
+        }}
         ref={languageButtonRef}
         type="button"
         dir="ltr"
@@ -124,7 +173,7 @@ export function SiteHeader() {
           ⌄
         </span>
       </button>
-      {menuOpen && (
+      {languageMenuOpen && (
         <div
           className={`absolute top-full right-0 z-10 mt-2 min-w-[132px] border border-white/15 bg-[#11100f] p-1 shadow-xl ${
             language === "en" ? "[direction:ltr]" : "[direction:rtl]"
@@ -141,7 +190,7 @@ export function SiteHeader() {
               key={option.code}
               onClick={() => {
                 setLanguage(option.code);
-                setMenuOpen(false);
+                setLanguageMenuOpen(false);
               }}
               role="menuitemradio"
               type="button"
@@ -159,6 +208,7 @@ export function SiteHeader() {
       className="flex shrink-0 items-center transition-transform duration-300 hover:scale-[1.03]"
       href="/"
       aria-label={t.common.brand}
+      onClick={closeMenus}
     >
       <Image
         src="/logo.png"
@@ -166,7 +216,7 @@ export function SiteHeader() {
         width={1536}
         height={1024}
         priority
-        className="h-[64px] w-auto brightness-110 max-[639px]:h-[52px]"
+        className="h-[52px] w-auto brightness-110 desktop-mode:h-[64px]"
       />
     </Link>
   );
@@ -174,7 +224,7 @@ export function SiteHeader() {
   const desktopNavigation = (
     <nav
       aria-label={t.nav.navigation}
-      className={`hidden items-center gap-[clamp(18px,2.6vw,46px)] text-[14px] min-[1025px]:flex ${
+      className={`hidden items-center gap-[clamp(18px,2.6vw,46px)] text-[14px] desktop-mode:flex desktop-tab:gap-[clamp(12px,1.9vw,24px)] desktop-tab:text-[13px] ${
         language === "en" ? "[direction:ltr]" : "[direction:rtl]"
       }`}
     >
@@ -184,6 +234,7 @@ export function SiteHeader() {
           className={`${navigationLinkClass} ${item.match ? activeLinkClass : ""}`}
           href={item.href}
           key={item.href}
+          onClick={closeMenus}
         >
           {item.label}
         </Link>
@@ -191,43 +242,74 @@ export function SiteHeader() {
     </nav>
   );
 
-  const tabletNavigation = (
-    <nav
-      aria-label={t.nav.navigation}
-      className={`hidden items-center gap-[clamp(12px,2.2vw,24px)] text-[12px] min-[640px]:max-[1024px]:flex ${
-        language === "en" ? "[direction:ltr]" : "[direction:rtl]"
-      }`}
+  const mobileMenuButton = (
+    <button
+      aria-controls="mobile-navigation-menu"
+      aria-expanded={mobileMenuOpen}
+      aria-label={mobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
+      className="inline-flex min-h-[42px] min-w-[42px] items-center justify-center border border-white/35 text-white transition-colors hover:border-white/70 hover:bg-white/10 desktop-mode:hidden"
+      onClick={() => {
+        setLanguageMenuOpen(false);
+        setMobileMenuOpen((open) => !open);
+      }}
+      ref={mobileMenuButtonRef}
+      type="button"
     >
-      {navItems
-        .filter((_, index) => index === 0 || index === 2 || index === 3)
-        .map((item) => (
-          <Link
-            aria-current={item.match ? "page" : undefined}
-            className={`${navigationLinkClass} ${item.match ? activeLinkClass : ""}`}
-            href={item.href}
-            key={item.href}
-          >
-            {item.label}
-          </Link>
-        ))}
-    </nav>
+      <svg
+        aria-hidden="true"
+        className="h-5 w-5"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="1.8"
+        viewBox="0 0 24 24"
+      >
+        {mobileMenuOpen ? (
+          <path d="M6 6l12 12M18 6 6 18" />
+        ) : (
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        )}
+      </svg>
+    </button>
   );
 
-  const mobileNavigation = (
+  const mobileNavigation = mobileMenuOpen && (
     <nav
       aria-label={t.nav.navigation}
-      className={`order-3 flex w-full items-center justify-center gap-[clamp(12px,4.5vw,24px)] pt-2 text-[11px] min-[640px]:hidden ${
+      className={`border-t border-white/10 px-4 pb-2 desktop-mode:hidden ${
         language === "en" ? "[direction:ltr]" : "[direction:rtl]"
       }`}
+      id="mobile-navigation-menu"
     >
       {navItems.map((item) => (
         <Link
           aria-current={item.match ? "page" : undefined}
-          className={`${navigationLinkClass} !py-1 ${item.match ? activeLinkClass : ""}`}
+          className={`flex min-h-[52px] items-center justify-between gap-4 border-b border-white/10 px-2 text-[15px] font-bold transition-colors last:border-b-0 focus-visible:bg-white/[0.06] focus-visible:text-white ${
+            item.match
+              ? "text-white"
+              : "text-white/75 hover:bg-white/[0.04] hover:text-white"
+          }`}
           href={item.href}
           key={item.href}
+          onClick={closeMenus}
         >
-          {item.label}
+          <span className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className={`h-[18px] w-[3px] shrink-0 ${
+                item.match ? "bg-[#c8101e]" : "bg-white/15"
+              }`}
+            />
+            {item.label}
+          </span>
+          <span
+            aria-hidden="true"
+            className={`text-[13px] ${
+              item.match ? "text-[#c8101e]" : "text-white/30"
+            }`}
+          >
+            ↗
+          </span>
         </Link>
       ))}
     </nav>
@@ -235,24 +317,24 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 text-white transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
-        scrolled
-          ? "border-b border-white/10 bg-[#080808]/90 shadow-lg shadow-black/10 backdrop-blur-xl"
-          : "border-b border-transparent bg-transparent max-[639px]:border-white/10 max-[639px]:bg-[#080808]/90 max-[639px]:backdrop-blur-xl"
+      className={`fixed inset-x-0 top-0 z-50 border-b text-white transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
+        scrolled || mobileMenuOpen
+          ? "border-white/10 bg-[#080808]/90 shadow-lg shadow-black/10 backdrop-blur-xl"
+          : "border-white/10 bg-[#080808]/90 backdrop-blur-xl desktop-mode:border-transparent desktop-mode:bg-transparent desktop-mode:backdrop-blur-none"
       }`}
+      ref={headerRef}
     >
-      <div className="mx-auto flex min-h-[72px] w-[calc(100%_-_4rem)] max-w-[1520px] items-center justify-between [direction:ltr] max-[639px]:min-h-[94px] max-[639px]:w-[calc(100%_-_2rem)] max-[639px]:flex-wrap max-[639px]:py-[10px] max-[639px]:pb-2 min-[640px]:max-[1024px]:min-h-[68px] min-[640px]:max-[1024px]:w-[calc(100%_-_3rem)]">
+      <div className="mx-auto flex min-h-[72px] w-[calc(100%_-_2rem)] max-w-[1520px] items-center justify-between [direction:ltr] desktop-mode:w-[calc(100%_-_4rem)] desktop-tab:w-[calc(100%_-_3rem)]">
         {logo}
         {desktopNavigation}
-        {tabletNavigation}
-        <div className="flex items-center gap-2 min-[640px]:gap-3">
+        <div className="flex items-center gap-2 desktop-mode:gap-3">
           {languagePicker}
           <Link
-            className="group inline-flex min-h-[42px] min-w-[132px] items-center justify-center gap-2 bg-[#c8101e] px-[15px] text-[12px] font-bold text-white transition-all hover:bg-[#a20d18] hover:shadow-[0_10px_30px_rgba(200,16,30,0.22)] max-[639px]:min-h-[34px] max-[639px]:min-w-[90px] max-[639px]:px-[9px] max-[639px]:text-[10px]"
+            className="group hidden min-h-[42px] min-w-[132px] shrink-0 items-center justify-center gap-2 whitespace-nowrap bg-[#c8101e] px-[15px] text-[12px] font-bold text-white transition-all hover:bg-[#a20d18] hover:shadow-[0_10px_30px_rgba(200,16,30,0.22)] desktop-mode:inline-flex"
             href="/booking"
+            onClick={closeMenus}
           >
-            <span className="max-[639px]:hidden">{t.nav.book}</span>
-            <span className="min-[640px]:hidden">{t.nav.bookShort}</span>
+            {t.nav.book}
             <span
               aria-hidden="true"
               className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -260,9 +342,10 @@ export function SiteHeader() {
               ↗
             </span>
           </Link>
+          {mobileMenuButton}
         </div>
-        {mobileNavigation}
       </div>
+      {mobileNavigation}
     </header>
   );
 }
