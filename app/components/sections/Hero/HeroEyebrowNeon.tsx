@@ -8,6 +8,8 @@ import styles from "./Hero-responsive.module.css";
 type HeroEyebrowNeonProps = {
   language: Language;
   text: string;
+  /** `mobile` fits the compact eyebrow row of the phone/tablet hero. */
+  variant?: "desktop" | "mobile";
 };
 
 /**
@@ -31,9 +33,14 @@ const NEON_FONTS: Record<
 const NEON_COLOR = "#ffd08a";
 const FALLBACK_FONT = "Tahoma, Arial, sans-serif";
 
-export function HeroEyebrowNeon({ language, text }: HeroEyebrowNeonProps) {
+export function HeroEyebrowNeon({
+  language,
+  text,
+  variant = "desktop",
+}: HeroEyebrowNeonProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
+  const isMobile = variant === "mobile";
 
   // The desktop hero is `display: none` on phones/tablets; wait until this
   // element is actually visible before creating a WebGL context and tracing.
@@ -66,7 +73,12 @@ export function HeroEyebrowNeon({ language, text }: HeroEyebrowNeonProps) {
       // The sign is centred inside its canvas with a 9% side margin (scale
       // 0.82); pull the box over that empty margin so the glowing text sits
       // right next to the red accent bar, like the original eyebrow copy.
-      className="relative h-[clamp(36px,5vh,50px)] w-[var(--eyebrow-neon-w)] max-w-full shrink-0 [--eyebrow-neon-w:clamp(210px,28vw,370px)] ms-[calc(var(--eyebrow-neon-w)*-0.09)]"
+      className={
+        isMobile
+          ? `relative ${styles.heroNeonMobile}`
+          : "relative h-[clamp(36px,5vh,50px)] w-[var(--eyebrow-neon-w)] max-w-full shrink-0 [--eyebrow-neon-w:clamp(210px,28vw,370px)] ms-[calc(var(--eyebrow-neon-w)*-0.09)]"
+      }
+      data-lang={language}
       ref={hostRef}
     >
       {activeFont ? (

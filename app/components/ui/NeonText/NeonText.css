@@ -13,13 +13,18 @@
   height: 100%;
 }
 
+/* Shown before the sign mounts, or when WebGL2 is unavailable. */
 .neon-text__plain {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
   font-size: clamp(2rem, 12vw, 8rem);
-  text-shadow: 0 0 0.12em currentColor;
+  text-shadow:
+    0 0 0.05em currentColor,
+    0 0 0.16em currentColor,
+    0 0 0.42em currentColor,
+    0 0 0.9em currentColor;
   white-space: pre;
 }
 

@@ -1655,7 +1655,46 @@ const createSign = (canvas, first, onFail) => {
     powerPreference: 'high-performance'
   });
   if (!gl) return null;
-  const wide = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+  // Half-float colour targets give the HDR glow. Some mobile GPUs advertise
+  // the extension yet cannot render to float buffers, so probe a tiny target
+  // first and fall back to plain 8-bit targets when needed.
+  let wide = Boolean(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+  const mostSamples = format => {
+    const counts = gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES);
+    return counts?.length ? Math.max(...Array.from(counts)) : 0;
+  };
+  const canRender = (format, samples, texture) => {
+    const buffer = texture ? gl.createTexture() : gl.createRenderbuffer();
+    const frame = gl.createFramebuffer();
+    if (texture) {
+      gl.bindTexture(gl.TEXTURE_2D, buffer);
+      gl.texImage2D(gl.TEXTURE_2D, 0, format, 4, 4, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    } else {
+      gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, format, 4, 4);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    if (texture) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, buffer, 0);
+    else gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, buffer);
+    const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(frame);
+    if (texture) gl.deleteTexture(buffer);
+    else gl.deleteRenderbuffer(buffer);
+    return complete;
+  };
+  let stageSamples = 0;
+  if (wide) {
+    if (!canRender(gl.RGBA16F, 0, true)) wide = false;
+    else {
+      const most = Math.min(4, mostSamples(gl.RGBA16F));
+      if (most > 0 && canRender(gl.RGBA16F, most, false)) stageSamples = most;
+    }
+  }
+  if (!wide) {
+    const most = Math.min(4, mostSamples(gl.RGBA8));
+    if (most > 0 && canRender(gl.RGBA8, most, false)) stageSamples = most;
+  }
   const parallel = gl.getExtension('KHR_parallel_shader_compile');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const resting = gl.createVertexArray();
@@ -1807,10 +1846,8 @@ const createSign = (canvas, first, onFail) => {
     if (key === stage.key) return;
     stage.key = key;
     const format = wide ? gl.RGBA16F : gl.RGBA8;
-    const counts = gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES);
-    const samples = Math.min(4, counts?.length ? Math.max(...Array.from(counts)) : 0);
     gl.bindRenderbuffer(gl.RENDERBUFFER, stage.color);
-    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, format, width, height);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, stageSamples, format, width, height);
     gl.bindFramebuffer(gl.FRAMEBUFFER, stage.frame);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, stage.color);
   };
@@ -2207,7 +2244,11 @@ const createSign = (canvas, first, onFail) => {
   }
 
   const resize = () => {
-    const ratio = Math.min(look.dpr || window.devicePixelRatio || 1, 2);
+    let ratio = Math.min(look.dpr || window.devicePixelRatio || 1, 2);
+    // Cap the framebuffer size so large signs stay smooth on phone GPUs.
+    const budget = 2.6e6;
+    const pixels = canvas.clientWidth * canvas.clientHeight * ratio * ratio;
+    if (pixels > budget) ratio *= Math.sqrt(budget / pixels);
     const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
     const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
     if (width === canvas.width && height === canvas.height) return;

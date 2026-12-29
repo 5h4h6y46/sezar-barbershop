@@ -1,6 +1,7 @@
 "use client";
 
 import { withBasePath } from "@/lib/site-paths";
+import { HeroEyebrowNeon } from "./HeroEyebrowNeon";
 import { useHeroContent } from "./Hero-shared";
 import styles from "./Hero-responsive.module.css";
 
@@ -78,19 +79,21 @@ export function HeroMobile() {
       >
         {/* Top block: eyebrow, stacked headline, brush. */}
         <div>
-          <p
-            className={`hero-rise mb-[clamp(8px,1.4svh,12px)] flex items-center gap-2 text-[clamp(10px,3vw,13px)] leading-[1.3] text-[#dfc08c] [@media(max-height:700px)]:mb-1.5 ${
-              isEnglish
-                ? "uppercase tracking-[0.16em]"
-                : "flex-row-reverse tracking-[0.05em]"
-            } ${font("eyebrow")} ${styles.tpEyebrow}`}
+          <div
+            className={`hero-rise mb-[clamp(8px,1.4svh,12px)] flex items-center gap-2 [@media(max-height:700px)]:mb-1.5 ${
+              isEnglish ? "" : "flex-row-reverse"
+            } ${styles.tpEyebrow}`}
           >
             <span
               aria-hidden="true"
               className={`h-[2px] w-[clamp(22px,6vw,36px)] shrink-0 rounded-full bg-[linear-gradient(90deg,#c8101e_0%,#ff4b55_100%)] ${styles.tpEyebrowLine}`}
             />
-            {copy.eyebrow}
-          </p>
+            <HeroEyebrowNeon
+              language={language}
+              text={copy.eyebrow}
+              variant="mobile"
+            />
+          </div>
 
           <h1
             className={`hero-rise hero-delay-1 m-0 text-left text-[#f7f3ed] [text-shadow:0_10px_28px_rgba(0,0,0,0.6)] ${font("headline")} ${
