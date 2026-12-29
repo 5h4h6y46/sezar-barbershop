@@ -31,7 +31,7 @@ export const heroCopy = {
     section: "سيزار، صالون حلاقة رجالي",
     portraitAlt: "حلاق سيزار أثناء تنفيذ قصة شعر احترافية",
     eyebrow: "أناقة، ثقة، شخصية",
-    headlineFirst: "هنا لا مكان",
+    headlineFirst: "هنا لا مکان",
     headlineSecond: "للأسلوب العادي",
     location: "صالون حلاقة رجالي · شيراز\u00A0/\u00A0كيش",
     book: "احجز موعدًا",
