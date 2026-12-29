@@ -607,7 +607,9 @@ const weld = (curves, radius, loose) => {
   const snapshot = curves.map(curve => curve.points);
   const links = [];
   curves.forEach((curve, id) => {
-    if (curve.closed || lengthOf(curve.points) < radius * 2) return;
+    // Dots stay independent: bridging them to a neighbour would turn a row of
+    // dots into one long tube.
+    if (curve.closed || curve.dot || lengthOf(curve.points) < radius * 2) return;
     const joints = curve.joints || [null, null];
     curve.joints = [0, 1].map(side => {
       const joint = joints[side];
@@ -624,6 +626,7 @@ const weld = (curves, radius, loose) => {
       let best = Infinity;
       const strict = !joint;
       snapshot.forEach((other, k) => {
+        if (curves[k].dot) return;
         const own = Math.ceil((radius * 7) / Math.max(size / 4, 0.5));
         const from = k === id && !side ? own : 0;
         const to = k === id && side ? other.length - own : other.length;
@@ -687,6 +690,109 @@ const weld = (curves, radius, loose) => {
     });
   });
   return links;
+};
+
+/**
+ * Isolated ink blobs that are a single dot (one distance-field peak) or a
+ * cluster of touching dots (one peak per dot). Blobs that do not match the
+ * shape of a dot cluster, such as letter bodies, are left for the centreline
+ * pass to trace.
+ */
+const dotBlobs = (field, width, height, size) => {
+  const seen = new Uint8Array(field.length);
+  const around = NEIGHBOURS.map(([dx, dy]) => dy * width + dx);
+  const blobs = [];
+  for (let i = 0; i < field.length; i++) {
+    if (seen[i] || !(field[i] > 0)) continue;
+    const pixels = [];
+    const stack = [i];
+    seen[i] = 1;
+    let minX = width;
+    let maxX = 0;
+    let minY = height;
+    let maxY = 0;
+    let deep = 0;
+    let sumX = 0;
+    let sumY = 0;
+    while (stack.length) {
+      const at = stack.pop();
+      pixels.push(at);
+      const x = at % width;
+      const y = (at - x) / width;
+      sumX += x;
+      sumY += y;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      if (field[at] > deep) deep = field[at];
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+          const next = ny * width + nx;
+          if (!seen[next] && field[next] > 0) {
+            seen[next] = 1;
+            stack.push(next);
+          }
+        }
+      }
+    }
+    const boxWidth = maxX - minX + 1;
+    const boxHeight = maxY - minY + 1;
+    if (boxWidth > size * 0.5 || boxHeight > size * 0.5) continue;
+    const cx = sumX / pixels.length;
+    const cy = sumY / pixels.length;
+    let xx = 0;
+    let yy = 0;
+    let xy = 0;
+    for (const at of pixels) {
+      const dx = (at % width) - cx;
+      const dy = Math.floor(at / width) - cy;
+      xx += dx * dx;
+      yy += dy * dy;
+      xy += dx * dy;
+    }
+    const angle = 0.5 * Math.atan2(2 * xy, xx - yy);
+    const ux = Math.cos(angle);
+    const uy = Math.sin(angle);
+    let uMin = Infinity;
+    let uMax = -Infinity;
+    let vMin = Infinity;
+    let vMax = -Infinity;
+    for (const at of pixels) {
+      const dx = (at % width) - cx;
+      const dy = Math.floor(at / width) - cy;
+      const u = dx * ux + dy * uy;
+      const v = -dx * uy + dy * ux;
+      if (u < uMin) uMin = u;
+      if (u > uMax) uMax = u;
+      if (v < vMin) vMin = v;
+      if (v > vMax) vMax = v;
+    }
+    const peaks = [];
+    for (const at of pixels) {
+      const x = at % width;
+      const y = (at - x) / width;
+      if (x < 1 || y < 1 || x >= width - 1 || y >= height - 1) continue;
+      const value = field[at];
+      if (value < deep * 0.45 || around.some(step => field[at + step] > value + 1e-6)) continue;
+      peaks.push([x, y, value]);
+    }
+    peaks.sort((a, b) => b[2] - a[2]);
+    const centres = [];
+    for (const peak of peaks) {
+      if (centres.every(other => Math.hypot(other[0] - peak[0], other[1] - peak[1]) > deep * 1.25)) centres.push(peak);
+    }
+    const dots = centres.length;
+    if (dots < 1 || dots > 4) continue;
+    if (uMax - uMin + 1 > deep * (2.5 * dots + 0.9)) continue;
+    if (vMax - vMin + 1 > deep * 3.4) continue;
+    if (centres.some(peak => peak[2] < deep * 0.6)) continue;
+    blobs.push({ pixels, centres: centres.map(([x, y]) => [x, y]) });
+  }
+  return blobs;
 };
 
 const MAX_TRACE_PIXELS = 1100000;
@@ -810,7 +916,28 @@ const traceText = look => {
   };
   if (look.tubes === 'single') {
     plugHoles(field, width, Math.min(radius * radius * 0.8, 20));
+    // Dots are compact ink blobs of their own. The centreline pass either
+    // drops a lone dot, or runs one bar through a row of touching dots, so
+    // build each dot as a round bulb at its distance-field peak and keep dot
+    // ink out of the stroke pass.
+    const dots = [];
+    for (const { pixels, centres } of dotBlobs(field, width, height, size)) {
+      const reach = radius * 0.08;
+      for (const [x, y] of centres) {
+        dots.push({
+          points: [
+            [x - reach, y],
+            [x + reach, y]
+          ],
+          closed: false,
+          joints: [null, null],
+          dot: true
+        });
+      }
+      for (const at of pixels) field[at] = 0;
+    }
     centerlines(field, width, height, radius).forEach(curve => add(curve, 1.5));
+    found.push(...dots);
   } else {
     const deep = ridge();
     const level = Math.min(radius * 1.05, deep - radius * 1.35);

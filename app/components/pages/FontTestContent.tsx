@@ -1,5 +1,7 @@
 "use client";
 
+import { useState, useSyncExternalStore } from "react";
+import NeonText from "@/app/components/ui/NeonText/NeonText";
 import {
   useLanguage,
   type Language,
@@ -219,6 +221,195 @@ const latinFonts: FontEntry[] = [
   { className: "font-street-toxic", name: "Street Toxic", note: "400 · Latin display" },
 ];
 
+const neonFontGroups = [
+  { key: "core", fonts: coreFonts },
+  { key: "multi", fonts: multilingualFonts },
+  { key: "latin", fonts: latinFonts },
+] as const;
+
+/** next/font weight registered for each class; everything else is 400. */
+const NEON_WEIGHTS: Record<string, number> = {
+  "font-titr-zebr": 700,
+};
+
+const NEON_COPY: Record<
+  Language,
+  {
+    title: string;
+    hint: string;
+    sample: string;
+    fontLabel: string;
+    textLabel: string;
+    groups: Record<(typeof neonFontGroups)[number]["key"], string>;
+  }
+> = {
+  fa: {
+    title: "افکت نئون",
+    hint: "فونت و متن را عوض کنید تا تابلو را زنده ببینید. روی تابلو کلیک کنید تا جرقه بزند.",
+    sample: "استایل، اعتماد، شخصیت",
+    fontLabel: "فونت",
+    textLabel: "متن",
+    groups: {
+      core: "فونت‌های اصلی",
+      multi: "فارسی / عربی + لاتین",
+      latin: "نمایشی لاتین",
+    },
+  },
+  en: {
+    title: "Neon sign",
+    hint: "Change the font or the text to preview it as a live neon sign. Click the sign to zap it.",
+    sample: "STYLE, CONFIDENCE, CHARACTER",
+    fontLabel: "Font",
+    textLabel: "Text",
+    groups: {
+      core: "Core fonts",
+      multi: "Persian / Arabic + Latin",
+      latin: "Latin display",
+    },
+  },
+  ar: {
+    title: "تأثير النيون",
+    hint: "غيّر الخط أو النص لمعاينة اللوحة النيونية مباشرة. انقر على اللوحة لتُطلق شرارة.",
+    sample: "أناقة، ثقة، شخصية",
+    fontLabel: "الخط",
+    textLabel: "النص",
+    groups: {
+      core: "الخطوط الأساسية",
+      multi: "الفارسية / العربية + اللاتينية",
+      latin: "اللاتينية العرضية",
+    },
+  },
+};
+
+const NEON_COLOR = "#ffd08a";
+const FALLBACK_FONT = "Tahoma, Arial, sans-serif";
+const subscribeMounted = () => () => {};
+
+function NeonPreview({ language }: { language: Language }) {
+  const t = NEON_COPY[language];
+  const isRtl = language !== "en";
+  const [fontClass, setFontClass] = useState(
+    language === "en" ? "font-edo-sz" : "font-lalezar",
+  );
+  const [text, setText] = useState(t.sample);
+  // False during SSR and the first client render, true afterwards.
+  const mounted = useSyncExternalStore(
+    subscribeMounted,
+    () => true,
+    () => false,
+  );
+
+  // Canvas text cannot read CSS custom properties, so the next/font family is
+  // resolved from the variable on <html> that matches the chosen font class.
+  const fontFamily = mounted
+    ? getComputedStyle(document.documentElement)
+        .getPropertyValue(`--${fontClass}`)
+        .trim() || FALLBACK_FONT
+    : null;
+
+  const shown = text.trim().length > 0;
+
+  return (
+    <section className="mt-14">
+      <h2 className="mb-2 flex items-baseline gap-3 text-[13px] font-bold uppercase tracking-[0.2em] text-[#dfc08c]">
+        {t.title}
+      </h2>
+      <p
+        dir={isRtl ? "rtl" : "ltr"}
+        className={`mb-4 max-w-[640px] text-[13px] leading-relaxed text-white/55 ${
+          isRtl ? "text-right" : "text-left"
+        }`}
+      >
+        {t.hint}
+      </p>
+
+      <div
+        dir={isRtl ? "rtl" : "ltr"}
+        className="flex flex-wrap items-end gap-4"
+      >
+        <label className="flex min-w-[200px] flex-1 flex-col gap-1.5 text-[12px] text-white/55">
+          {t.fontLabel}
+          <select
+            value={fontClass}
+            onChange={(event) => setFontClass(event.target.value)}
+            className="h-10 rounded-lg border border-white/15 bg-[#101010] px-3 text-[14px] text-white outline-none focus:border-[#dfc08c]"
+          >
+            {neonFontGroups.map((group) => (
+              <optgroup key={group.key} label={t.groups[group.key]}>
+                {group.fonts.map((font) => (
+                  <option key={font.className} value={font.className}>
+                    {font.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+
+        <label className="flex min-w-[240px] flex-[2] flex-col gap-1.5 text-[12px] text-white/55">
+          {t.textLabel}
+          <input
+            value={text}
+            dir={isRtl ? "rtl" : "ltr"}
+            maxLength={60}
+            onChange={(event) => setText(event.target.value)}
+            className="h-10 rounded-lg border border-white/15 bg-[#101010] px-3 text-[14px] text-white outline-none focus:border-[#dfc08c]"
+          />
+        </label>
+      </div>
+
+      <div
+        className="relative mt-4 h-[clamp(170px,22vw,260px)] overflow-hidden rounded-2xl border border-white/10"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, #17120b 0%, #080808 72%)",
+        }}
+      >
+        {fontFamily && shown ? (
+          <NeonText
+            className="h-full w-full"
+            text={text}
+            colors={NEON_COLOR}
+            fontFamily={fontFamily}
+            fontUrl=""
+            fontWeight={NEON_WEIGHTS[fontClass] ?? 400}
+            letterSpacing={0}
+            lineHeight={1}
+            scale={0.8}
+            tubes="single"
+            thickness={0.05}
+            brightness={1}
+            core={1}
+            glow={1.05}
+            spread={1}
+            plasma={0.22}
+            grain={0.22}
+            flicker={0.16}
+            intro
+            introDelay={0.05}
+            interactive={false}
+            clickable
+            dpr={0}
+          />
+        ) : (
+          <span
+            dir={isRtl ? "rtl" : "ltr"}
+            className={`absolute inset-0 flex items-center justify-center whitespace-nowrap px-6 text-center text-[clamp(20px,4vw,44px)] leading-tight ${fontClass}`}
+            style={{
+              color: NEON_COLOR,
+              opacity: shown ? 0.85 : 0.35,
+              fontWeight: NEON_WEIGHTS[fontClass] ?? 400,
+              textShadow: "0 0 14px rgba(255, 208, 138, 0.45)",
+            }}
+          >
+            {shown ? text : "…"}
+          </span>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function FontCard({
   font,
   language,
@@ -344,6 +535,8 @@ export function FontTestContent() {
             {t.intro}
           </p>
         </header>
+
+        <NeonPreview key={language} language={language} />
 
         <FontSection title={t.core} fonts={coreFonts} language={language} />
         <FontSection title={t.multi} fonts={multilingualFonts} language={language} />
