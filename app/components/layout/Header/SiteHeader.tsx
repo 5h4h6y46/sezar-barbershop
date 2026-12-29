@@ -220,7 +220,7 @@ export function SiteHeader() {
       onClick={closeMenus}
     >
       <Image
-        src={withBasePath("/logo.webp")}
+        src={withBasePath("/sezar-barbershop-logo.webp")}
         alt={t.common.brand}
         width={303}
         height={256}

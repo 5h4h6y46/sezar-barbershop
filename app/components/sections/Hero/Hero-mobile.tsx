@@ -40,7 +40,7 @@ export function HeroMobile() {
       data-lang={language}
       id="home-mobile"
       style={{
-        backgroundImage: `url("${withBasePath("/assets/hero-bg-1.webp")}")`,
+        backgroundImage: `url("${withBasePath("/assets/hero/hero-background.webp")}")`,
       }}
     >
       {/* Red grunge texture behind the copy */}
@@ -49,7 +49,7 @@ export function HeroMobile() {
         aria-hidden="true"
         alt=""
         className="pointer-events-none absolute -top-8 left-1/2 -z-10 h-auto w-[140%] max-w-none -translate-x-1/2 object-cover opacity-30 mix-blend-color"
-        src={withBasePath("/assets/design/sezar/lkkl.webp")}
+        src={withBasePath("/assets/hero/hero-color-overlay.webp")}
       />
       {/* Shade: dark behind the top copy and left side, open over the right. */}
       <div
@@ -68,7 +68,7 @@ export function HeroMobile() {
           className="hero-portrait-in block h-auto w-full [filter:drop-shadow(-18px_0_30px_rgba(0,0,0,0.5))]"
           decoding="async"
           fetchPriority="high"
-          src={withBasePath("/assets/design/sezar/hero-portrait.webp")}
+          src={withBasePath("/assets/hero/hero-portrait.webp")}
           alt={copy.portraitAlt}
         />
       </div>

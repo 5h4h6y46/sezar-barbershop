@@ -9,22 +9,22 @@ import { useLanguage } from "../../providers/LanguageProvider";
 
 const tiles = {
   fa: [
-    { src: "/assets/rang-o-style.webp", href: "/hair-color", label: "رنگ و استایل مو" },
-    { src: "/assets/fade-o-cut.webp", href: "/hairstyles", label: "فید و کات" },
-    { src: "/assets/baft-o-dred.webp", href: "/hairstyle-journal", label: "بافت و درد" },
-    { src: "/assets/products.webp", href: "/shop", label: "محصولات حالت‌دهنده" },
+    { src: "/assets/categories/hair-color-and-style.webp", href: "/hair-color", label: "رنگ و استایل مو" },
+    { src: "/assets/categories/fade-and-cut.webp", href: "/hairstyles", label: "فید و کات" },
+    { src: "/assets/categories/texture-and-dreadlocks.webp", href: "/hairstyle-journal", label: "بافت و درد" },
+    { src: "/assets/categories/styling-products.webp", href: "/shop", label: "محصولات حالت‌دهنده" },
   ],
   en: [
-    { src: "/assets/rang-o-style.webp", href: "/hair-color", label: "Hair color & style" },
-    { src: "/assets/fade-o-cut.webp", href: "/hairstyles", label: "Fades & cuts" },
-    { src: "/assets/baft-o-dred.webp", href: "/hairstyle-journal", label: "Texture & dreadlocks" },
-    { src: "/assets/products.webp", href: "/shop", label: "Styling products" },
+    { src: "/assets/categories/hair-color-and-style.webp", href: "/hair-color", label: "Hair color & style" },
+    { src: "/assets/categories/fade-and-cut.webp", href: "/hairstyles", label: "Fades & cuts" },
+    { src: "/assets/categories/texture-and-dreadlocks.webp", href: "/hairstyle-journal", label: "Texture & dreadlocks" },
+    { src: "/assets/categories/styling-products.webp", href: "/shop", label: "Styling products" },
   ],
   ar: [
-    { src: "/assets/rang-o-style.webp", href: "/hair-color", label: "صبغة وأناقة الشعر" },
-    { src: "/assets/fade-o-cut.webp", href: "/hairstyles", label: "قصات وتحديد" },
-    { src: "/assets/baft-o-dred.webp", href: "/hairstyle-journal", label: "تجعيد وضفائر" },
-    { src: "/assets/products.webp", href: "/shop", label: "منتجات التصفيف" },
+    { src: "/assets/categories/hair-color-and-style.webp", href: "/hair-color", label: "صبغة وأناقة الشعر" },
+    { src: "/assets/categories/fade-and-cut.webp", href: "/hairstyles", label: "قصات وتحديد" },
+    { src: "/assets/categories/texture-and-dreadlocks.webp", href: "/hairstyle-journal", label: "تجعيد وضفائر" },
+    { src: "/assets/categories/styling-products.webp", href: "/shop", label: "منتجات التصفيف" },
   ],
 } as const;
 

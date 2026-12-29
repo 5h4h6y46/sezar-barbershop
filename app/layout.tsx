@@ -74,9 +74,9 @@ export const metadata: Metadata = {
 // CSS `url(...)` is not rewritten by Next.js, so the base-path-aware URLs are
 // injected as custom properties on <html> and consumed by `.site-bg-*`.
 const backgroundImageVars = {
-  "--site-bg-2-image": `url("${withBasePath("/site-background-2.webp")}")`,
-  "--site-bg-3-image": `url("${withBasePath("/site-background-3.webp")}")`,
-  "--site-bg-4-image": `url("${withBasePath("/site-background-4.webp")}")`,
+  "--site-bg-2-image": `url("${withBasePath("/sezar-barbershop-background-2.webp")}")`,
+  "--site-bg-3-image": `url("${withBasePath("/sezar-barbershop-background-3.webp")}")`,
+  "--site-bg-4-image": `url("${withBasePath("/sezar-barbershop-background-4.webp")}")`,
 } as CSSProperties;
 
 // Only the fields needed for localized structured data are sent to the client
