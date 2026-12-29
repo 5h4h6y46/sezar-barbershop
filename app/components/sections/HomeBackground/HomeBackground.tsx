@@ -171,6 +171,8 @@ const ALT_EN: Record<string, string> = {
     "Artistic anatomical skull design for the Sezar barbershop background",
   "$.png":
     "Dollar sign design for the Sezar barbershop professional services background",
+  "asd.png":
+    "Dollar sign design for the Sezar barbershop professional services background",
   "asdasd.png":
     "Decorative dragon design for the Sezar men's barbershop background",
   "c1b6415e-5cf1-4682-b333-63550d61397b.png":
@@ -202,6 +204,8 @@ const ALT_EN: Record<string, string> = {
     "Barber pole with colored stripes design for the Sezar background",
   "kjh.png":
     "Graphic cross design for the Sezar men's barbershop background",
+  "logo.png":
+    "Decorative barber pole design for the Sezar barbershop background",
   "ksjdjf.png":
     "Classic barber pole design for the Sezar barbershop website background",
   "qew.png": "Decorative barber pole design for the Sezar barbershop background",
@@ -237,6 +241,8 @@ const ALT_AR: Record<string, string> = {
   "anat skull.png": "تصميم جمجمة تشريحية فني لخلفية صالون سيزار",
   "$.png":
     "تصميم رمز الدولار لخلفية خدمات صالون سيزار الاحترافية",
+  "asd.png":
+    "تصميم رمز الدولار لخلفية خدمات صالون سيزار الاحترافية",
   "asdasd.png": "تصميم تنين تزييني لخلفية صالون سيزار للرجال",
   "c1b6415e-5cf1-4682-b333-63550d61397b.png":
     "تصميم موس حلاقة كلاسيكي لخلفية صالون سيزار",
@@ -260,6 +266,7 @@ const ALT_AR: Record<string, string> = {
   "kgg.png":
     "تصميم عمود صالون حلاقة بخطوط ملونة لخلفية سيزار",
   "kjh.png": "تصميم علامة X رسمية لخلفية صالون سيزار للرجال",
+  "logo.png": "تصميم عمود صالون حلاقة تزييني لخلفية صالون سيزار",
   "ksjdjf.png":
     "تصميم عمود صالون حلاقة كلاسيكي لخلفية موقع صالون سيزار",
   "qew.png": "تصميم عمود صالون حلاقة تزييني لخلفية صالون سيزار",
@@ -544,14 +551,14 @@ export function HomeBackground() {
       ref={layerRef}
     >
       {layout
-        ? layout.map((item) => (
+        ? layout.map((item, index) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               alt={localizedAlt(item.key, item.alt, language)}
               className={MOTIF_CLASS}
               decoding="async"
               draggable={false}
-              key={item.key}
+              key={`${item.key}#${index}`}
               loading="lazy"
               src={item.src}
               style={{
@@ -564,14 +571,14 @@ export function HomeBackground() {
               }}
             />
           ))
-        : FALLBACK.map((item) => (
+        : FALLBACK.map((item, index) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               alt={localizedAlt(item.key, item.alt, language)}
               className={MOTIF_CLASS}
               decoding="async"
               draggable={false}
-              key={item.key}
+              key={`${item.key}#${index}`}
               loading="lazy"
               src={item.src}
               style={
