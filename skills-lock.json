@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "skills": {
+    "nextjs-motion-animations": {
+      "source": "jakmaz/dotfiles",
+      "ref": "main",
+      "commit": "b3dc34d1baed05212cecdf9faa6cbfd5d311358f",
+      "skillPath": "agents/skills/nextjs-motion-animations/SKILL.md",
+      "sourceType": "github",
+      "computedHash": "f24fff5a37778d4d17988dbc9b2e8d6b5005eb2129d83473ebdffac72ccada2f"
+    }
+  }
+}

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { usePathname } from "next/navigation";
+import { withBasePath } from "@/lib/site-paths";
 import { useLanguage, type Language } from "../../providers/LanguageProvider";
+import { useRoutePathname } from "../../providers/useRoutePathname";
 
 /**
  * Decorative ink/tattoo motifs scattered randomly behind the content of
@@ -373,7 +374,7 @@ function clamp(value: number, min: number, max: number) {
 }
 
 function assetSrc(asset: Asset) {
-  return `/assets/${encodeURIComponent(asset.file)}`;
+  return withBasePath(`/assets/${encodeURIComponent(asset.file)}`);
 }
 
 /* ------------------------- Client-side random scatter ------------------------ */
@@ -543,7 +544,7 @@ const MOTIF_CLASS =
 /* --------------------------------- Component -------------------------------- */
 
 export function HomeBackground() {
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   const { language } = useLanguage();
   const layerRef = useRef<HTMLDivElement>(null);
   const lastSignature = useRef("");

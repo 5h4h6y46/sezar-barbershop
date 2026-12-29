@@ -5,14 +5,17 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "postbuild": "node scripts/normalize-export-segments.mjs && node scripts/generate-legacy-redirects.mjs",
+    "preview": "node scripts/preview-out.mjs",
     "lint": "eslint"
   },
   "dependencies": {
+    "@animate-ui/react": "^2.5.2",
     "@base-ui/react": "^1.10.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

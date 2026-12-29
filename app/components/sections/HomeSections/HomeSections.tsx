@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "motion/react";
 import { useMemo } from "react";
+import Grainient from "@/components/Grainient";
 import { ui } from "@/app/content/ui";
 import {
   localizeGalleryImages,
@@ -12,6 +14,18 @@ import {
   type GalleryImage,
   type RelatedItem,
 } from "@/app/content/types";
+import {
+  EASE_OUT,
+  fadeInScale,
+  hoverLift,
+  hoverLiftSmall,
+  staggerItem,
+  viewportOnce,
+} from "@/lib/animations";
+import { withBasePath } from "@/lib/site-paths";
+import { MotionLink } from "../../motion/MotionLink";
+import { Reveal } from "../../motion/Reveal";
+import { StaggerGroup } from "../../motion/Stagger";
 import { useLanguage } from "../../providers/LanguageProvider";
 import { useDocumentMetadata } from "../../providers/useDocumentMetadata";
 
@@ -93,7 +107,7 @@ export function HomeSections({
         id="services"
       >
         <div className={CONTAINER}>
-          <div className="mb-10 max-w-3xl">
+          <Reveal className="mb-10 max-w-3xl">
             <Eyebrow>{home.servicesEyebrow}</Eyebrow>
             <h2
               className="m-0 font-titr-zebr text-[clamp(27px,3.6vw,46px)] leading-[1.55] text-[#f7f3ed]"
@@ -104,14 +118,17 @@ export function HomeSections({
             <p className="mb-0 mt-3 text-[14px] leading-[2] text-white/60 sm:text-[15px]">
               {home.servicesText}
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <StaggerGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {home.services.map((service, index) => (
-              <Link
+              <MotionLink
                 className={`${PANEL} group relative flex flex-col overflow-hidden p-6 transition-colors hover:border-[#c8101e]/60`}
                 href={service.href}
                 key={service.href}
+                transition={{ duration: 0.22, ease: EASE_OUT }}
+                variants={staggerItem}
+                whileHover={hoverLift}
               >
                 <span
                   aria-hidden="true"
@@ -137,9 +154,9 @@ export function HomeSections({
                     {arrow}
                   </span>
                 </span>
-              </Link>
+              </MotionLink>
             ))}
-          </div>
+          </StaggerGroup>
         </div>
       </section>
 
@@ -150,7 +167,7 @@ export function HomeSections({
         id="gallery"
       >
         <div className={CONTAINER}>
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+          <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-5">
             <div className="max-w-2xl">
               <Eyebrow>{home.galleryEyebrow}</Eyebrow>
               <h2
@@ -171,16 +188,22 @@ export function HomeSections({
                 {home.galleryJournal}
               </Link>
             </div>
-          </div>
+          </Reveal>
 
           {preview.length > 0 && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <StaggerGroup
+              amount={0.1}
+              className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+            >
               {preview.map((image, index) => (
-                <Link
+                <MotionLink
                   aria-label={`${image.alt}`}
                   className="group relative block aspect-[4/5] overflow-hidden border border-white/10 bg-[#121110]"
                   href="/hairstyles"
                   key={`${image.src}-${index}`}
+                  transition={{ duration: 0.22, ease: EASE_OUT }}
+                  variants={staggerItem}
+                  whileHover={hoverLiftSmall}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -188,15 +211,15 @@ export function HomeSections({
                     className="h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-[1.05] group-hover:opacity-100"
                     decoding="async"
                     loading="lazy"
-                    src={image.src}
+                    src={withBasePath(image.src)}
                   />
                   <span
                     aria-hidden="true"
                     className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/0 to-black/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                   />
-                </Link>
+                </MotionLink>
               ))}
-            </div>
+            </StaggerGroup>
           )}
         </div>
       </section>
@@ -208,7 +231,7 @@ export function HomeSections({
           className="relative border-t border-white/10 py-16 lg:py-24"
         >
           <div className={CONTAINER}>
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+            <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-5">
               <div className="max-w-2xl">
                 <Eyebrow>{home.magazineEyebrow}</Eyebrow>
                 <h2
@@ -224,14 +247,17 @@ export function HomeSections({
               <Link className={OUTLINE_BTN} href="/magazine">
                 {home.magazineAll}
               </Link>
-            </div>
+            </Reveal>
 
-            <div className="grid gap-4 md:grid-cols-3">
+            <StaggerGroup className="grid gap-4 md:grid-cols-3">
               {featured.map((article) => (
-                <Link
+                <MotionLink
                   className={`${PANEL} group flex flex-col overflow-hidden transition-colors hover:border-[#c8101e]/60`}
                   href={article.path}
                   key={article.key}
+                  transition={{ duration: 0.22, ease: EASE_OUT }}
+                  variants={staggerItem}
+                  whileHover={hoverLift}
                 >
                   {article.image && (
                     <div className="aspect-[16/10] overflow-hidden bg-[#121110]">
@@ -241,7 +267,7 @@ export function HomeSections({
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
                         decoding="async"
                         loading="lazy"
-                        src={article.image}
+                        src={withBasePath(article.image)}
                       />
                     </div>
                   )}
@@ -265,9 +291,9 @@ export function HomeSections({
                       </span>
                     </span>
                   </div>
-                </Link>
+                </MotionLink>
               ))}
-            </div>
+            </StaggerGroup>
           </div>
         </section>
       )}
@@ -279,7 +305,7 @@ export function HomeSections({
         id="locations"
       >
         <div className={CONTAINER}>
-          <div className="mb-10 max-w-2xl">
+          <Reveal className="mb-10 max-w-2xl">
             <Eyebrow>{home.locationsEyebrow}</Eyebrow>
             <h2
               className="m-0 font-titr-zebr text-[clamp(27px,3.6vw,46px)] leading-[1.55] text-[#f7f3ed]"
@@ -290,10 +316,15 @@ export function HomeSections({
             <p className="mb-0 mt-3 text-[14px] leading-[2] text-white/60 sm:text-[15px]">
               {home.locationsText}
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid gap-4 lg:grid-cols-2">
-            <article className={`${PANEL} relative overflow-hidden p-6 sm:p-8`}>
+          <StaggerGroup className="grid gap-4 lg:grid-cols-2">
+            <motion.article
+              className={`${PANEL} relative overflow-hidden p-6 sm:p-8`}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+              variants={staggerItem}
+              whileHover={hoverLiftSmall}
+            >
               <span
                 aria-hidden="true"
                 className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-[#c8101e]/15 blur-2xl"
@@ -335,9 +366,14 @@ export function HomeSections({
                   {t.common.viewMap}
                 </a>
               </div>
-            </article>
+            </motion.article>
 
-            <article className={`${PANEL} relative overflow-hidden p-6 sm:p-8`}>
+            <motion.article
+              className={`${PANEL} relative overflow-hidden p-6 sm:p-8`}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+              variants={staggerItem}
+              whileHover={hoverLiftSmall}
+            >
               <span
                 aria-hidden="true"
                 className="absolute -left-8 -top-8 h-40 w-40 rounded-full bg-[#d3b789]/10 blur-2xl"
@@ -378,8 +414,8 @@ export function HomeSections({
                   {home.kishWhatsapp}
                 </a>
               </div>
-            </article>
-          </div>
+            </motion.article>
+          </StaggerGroup>
         </div>
       </section>
 
@@ -390,7 +426,13 @@ export function HomeSections({
         id="agency"
       >
         <div className={CONTAINER}>
-          <div className="relative overflow-hidden border border-white/10 bg-[linear-gradient(135deg,rgba(200,16,30,0.16),rgba(12,11,10,0.92)_45%)] p-7 sm:p-10 lg:p-12">
+          <motion.div
+            className="relative overflow-hidden border border-white/10 bg-[linear-gradient(135deg,rgba(200,16,30,0.16),rgba(12,11,10,0.92)_45%)] p-7 sm:p-10 lg:p-12"
+            initial="hidden"
+            variants={fadeInScale}
+            viewport={viewportOnce}
+            whileInView="visible"
+          >
             <span
               aria-hidden="true"
               className="absolute -left-16 -top-16 h-64 w-64 rounded-full bg-[#c8101e]/15 blur-3xl"
@@ -426,7 +468,7 @@ export function HomeSections({
                 </p>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -437,24 +479,59 @@ export function HomeSections({
         id="booking"
       >
         <div className={CONTAINER}>
-          <div className="relative overflow-hidden border border-[#c8101e]/35 bg-[radial-gradient(ellipse_at_top_right,rgba(200,16,30,0.32),transparent_60%),linear-gradient(135deg,#160b0a,#0b0a09)] p-7 sm:p-10 lg:p-14">
+          <motion.div
+            className="relative overflow-hidden border border-[#c8101e]/35 bg-[radial-gradient(ellipse_at_top_right,rgba(200,16,30,0.32),transparent_60%),linear-gradient(135deg,#160b0a,#0b0a09)] p-7 sm:p-10 lg:p-14"
+            initial="hidden"
+            variants={fadeInScale}
+            viewport={viewportOnce}
+            whileInView="visible"
+          >
+            {/* Ambient grainy gradient (React Bits Grainient): purely decorative. */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-35"
+            >
+              <Grainient
+                clickSwirl={false}
+                colors={["#150a09", "#3b0a0e", "#c8101e", "#ff4b55", "#e2c99b"]}
+                grainAmount={0.06}
+                grainAnimated={false}
+                interactive={false}
+                scale={1.15}
+                speed={0.3}
+                type="radial"
+              />
+            </div>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(11,10,9,0.82)_0%,rgba(11,10,9,0.42)_55%,rgba(11,10,9,0.6)_100%)]"
+            />
             <span
               aria-hidden="true"
               className="absolute -left-10 -top-16 h-56 w-56 rounded-full bg-[#c8101e]/15 blur-3xl"
             />
             <div className="relative grid items-center gap-8 lg:grid-cols-[1.3fr_1fr]">
-              <div>
-                <Eyebrow>{home.bookingEyebrow}</Eyebrow>
-                <h2
+              <StaggerGroup amount={0.2}>
+                <motion.div variants={staggerItem}>
+                  <Eyebrow>{home.bookingEyebrow}</Eyebrow>
+                </motion.div>
+                <motion.h2
                   className="m-0 max-w-2xl font-titr-zebr text-[clamp(28px,3.6vw,46px)] leading-[1.5] text-[#f7f3ed]"
                   id="home-booking-title"
+                  variants={staggerItem}
                 >
                   {home.bookingTitle}
-                </h2>
-                <p className="mb-0 mt-4 max-w-xl text-[14px] leading-[2] text-white/65">
+                </motion.h2>
+                <motion.p
+                  className="mb-0 mt-4 max-w-xl text-[14px] leading-[2] text-white/65"
+                  variants={staggerItem}
+                >
                   {home.bookingText}
-                </p>
-                <div className="mt-7 flex flex-wrap gap-3">
+                </motion.p>
+                <motion.div
+                  className="mt-7 flex flex-wrap gap-3"
+                  variants={staggerItem}
+                >
                   <Link className={PRIMARY_BTN} href="/booking">
                     {home.bookingCta}
                   </Link>
@@ -469,13 +546,20 @@ export function HomeSections({
                   >
                     {t.common.whatsapp}
                   </a>
-                </div>
-              </div>
-              <ul className="m-0 grid list-none gap-3 p-0">
+                </motion.div>
+              </StaggerGroup>
+              <StaggerGroup
+                amount={0.2}
+                as="ul"
+                className="m-0 grid list-none gap-3 p-0"
+              >
                 {home.trust.map((item, index) => (
-                  <li
+                  <motion.li
                     className="flex items-center gap-4 border border-white/10 bg-black/25 px-4 py-3.5"
                     key={item}
+                    transition={{ duration: 0.22, ease: EASE_OUT }}
+                    variants={staggerItem}
+                    whileHover={hoverLiftSmall}
                   >
                     <span
                       className={`shrink-0 text-[16px] font-extrabold text-[#e01625] ${
@@ -487,11 +571,11 @@ export function HomeSections({
                     <span className="text-[13px] font-bold text-white/80">
                       {item}
                     </span>
-                  </li>
+                  </motion.li>
                 ))}
-              </ul>
+              </StaggerGroup>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
     </>

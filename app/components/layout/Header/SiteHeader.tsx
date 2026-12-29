@@ -2,10 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { ui } from "@/app/content/ui";
+import { EASE_OUT } from "@/lib/animations";
+import { withBasePath } from "@/lib/site-paths";
 import { useLanguage, type Language } from "../../providers/LanguageProvider";
+import { useRoutePathname } from "../../providers/useRoutePathname";
 
 const languages: { code: Language; label: string }[] = [
   { code: "fa", label: "فارسی" },
@@ -29,7 +32,7 @@ export function HeaderPortraitLine() {
 
 export function SiteHeader() {
   const { language, setLanguage } = useLanguage();
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -173,33 +176,39 @@ export function SiteHeader() {
           ⌄
         </span>
       </button>
-      {languageMenuOpen && (
-        <div
-          className={`absolute top-full right-0 z-10 mt-2 min-w-[132px] border border-white/15 bg-[#11100f] p-1 shadow-xl ${
-            language === "en" ? "[direction:ltr]" : "[direction:rtl]"
-          }`}
-          id="language-menu"
-          role="menu"
-        >
-          {languages.map((option) => (
-            <button
-              aria-checked={language === option.code}
-              className={`block w-full px-3 py-2 text-[12px] transition-colors hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none ${
-                language === "en" ? "text-left" : "text-right"
-              } ${language === option.code ? "text-[#d3b789]" : "text-white/85"}`}
-              key={option.code}
-              onClick={() => {
-                setLanguage(option.code);
-                setLanguageMenuOpen(false);
-              }}
-              role="menuitemradio"
-              type="button"
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      )}
+      <AnimatePresence>
+        {languageMenuOpen && (
+          <motion.div
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            className={`absolute top-full right-0 z-10 mt-2 min-w-[132px] origin-top border border-white/15 bg-[#11100f] p-1 shadow-xl ${
+              language === "en" ? "[direction:ltr]" : "[direction:rtl]"
+            }`}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            id="language-menu"
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            role="menu"
+            transition={{ duration: 0.18, ease: EASE_OUT }}
+          >
+            {languages.map((option) => (
+              <button
+                aria-checked={language === option.code}
+                className={`block w-full px-3 py-2 text-[12px] transition-colors hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none ${
+                  language === "en" ? "text-left" : "text-right"
+                } ${language === option.code ? "text-[#d3b789]" : "text-white/85"}`}
+                key={option.code}
+                onClick={() => {
+                  setLanguage(option.code);
+                  setLanguageMenuOpen(false);
+                }}
+                role="menuitemradio"
+                type="button"
+              >
+                {option.label}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 
@@ -211,7 +220,7 @@ export function SiteHeader() {
       onClick={closeMenus}
     >
       <Image
-        src="/logo.png"
+        src={withBasePath("/logo.png")}
         alt={t.common.brand}
         width={1536}
         height={1024}
@@ -273,46 +282,54 @@ export function SiteHeader() {
     </button>
   );
 
-  const mobileNavigation = mobileMenuOpen && (
-    <nav
-      aria-label={t.nav.navigation}
-      className={`border-t border-white/10 px-4 pb-2 desktop-mode:hidden ${
-        language === "en" ? "[direction:ltr]" : "[direction:rtl]"
-      }`}
-      id="mobile-navigation-menu"
-    >
-      {navItems.map((item) => (
-        <Link
-          aria-current={item.match ? "page" : undefined}
-          className={`flex min-h-[52px] items-center justify-between gap-4 border-b border-white/10 px-2 text-[15px] font-bold transition-colors last:border-b-0 focus-visible:bg-white/[0.06] focus-visible:text-white ${
-            item.match
-              ? "text-white"
-              : "text-white/75 hover:bg-white/[0.04] hover:text-white"
+  const mobileNavigation = (
+    <AnimatePresence initial={false}>
+      {mobileMenuOpen && (
+        <motion.nav
+          animate={{ height: "auto", opacity: 1 }}
+          aria-label={t.nav.navigation}
+          className={`overflow-hidden border-t border-white/10 px-4 pb-2 desktop-mode:hidden ${
+            language === "en" ? "[direction:ltr]" : "[direction:rtl]"
           }`}
-          href={item.href}
-          key={item.href}
-          onClick={closeMenus}
+          exit={{ height: 0, opacity: 0 }}
+          id="mobile-navigation-menu"
+          initial={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.24, ease: EASE_OUT }}
         >
-          <span className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className={`h-[18px] w-[3px] shrink-0 ${
-                item.match ? "bg-[#c8101e]" : "bg-white/15"
+          {navItems.map((item) => (
+            <Link
+              aria-current={item.match ? "page" : undefined}
+              className={`flex min-h-[52px] items-center justify-between gap-4 border-b border-white/10 px-2 text-[15px] font-bold transition-colors last:border-b-0 focus-visible:bg-white/[0.06] focus-visible:text-white ${
+                item.match
+                  ? "text-white"
+                  : "text-white/75 hover:bg-white/[0.04] hover:text-white"
               }`}
-            />
-            {item.label}
-          </span>
-          <span
-            aria-hidden="true"
-            className={`text-[13px] ${
-              item.match ? "text-[#c8101e]" : "text-white/30"
-            }`}
-          >
-            ↗
-          </span>
-        </Link>
-      ))}
-    </nav>
+              href={item.href}
+              key={item.href}
+              onClick={closeMenus}
+            >
+              <span className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className={`h-[18px] w-[3px] shrink-0 ${
+                    item.match ? "bg-[#c8101e]" : "bg-white/15"
+                  }`}
+                />
+                {item.label}
+              </span>
+              <span
+                aria-hidden="true"
+                className={`text-[13px] ${
+                  item.match ? "text-[#c8101e]" : "text-white/30"
+                }`}
+              >
+                ↗
+              </span>
+            </Link>
+          ))}
+        </motion.nav>
+      )}
+    </AnimatePresence>
   );
 
   return (

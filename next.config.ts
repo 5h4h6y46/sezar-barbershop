@@ -1,45 +1,34 @@
 import type { NextConfig } from "next";
 
-const legacyRedirects: { source: string; destination: string }[] = [
-  { source: "/index.html", destination: "/" },
-  { source: "/mod.html", destination: "/hairstyles" },
-  { source: "/mod2.html", destination: "/hairstyles/names" },
-  { source: "/modcolor.html", destination: "/hair-color" },
-  { source: "/hairstyle-journal.html", destination: "/hairstyle-journal" },
-  { source: "/behtarin.html", destination: "/best-barbershop" },
-  { source: "/best.html", destination: "/hair-transplant" },
-  { source: "/kasht.html", destination: "/hair-transplant" },
-  {
-    source: "/hair-transplant-in-iran.html",
-    destination: "/hair-transplant-in-iran",
-  },
-  { source: "/kish.html", destination: "/kish" },
-  { source: "/sezar.html", destination: "/booking" },
-  { source: "/Shop.html", destination: "/shop" },
-  { source: "/about.html", destination: "/about" },
-  {
-    source: "/barbershop-consulting.html",
-    destination: "/barbershop-consulting",
-  },
-  { source: "/damad.html", destination: "/groom" },
-  { source: "/Mag/magazine.html", destination: "/magazine" },
-  { source: "/Mag/magazine-buzzcut.html", destination: "/magazine/buzz-cut" },
-  { source: "/Mag/fashion-hair.html", destination: "/magazine/fashion-hair" },
-  { source: "/Mag/hairtapic.html", destination: "/magazine/hair-toppik" },
-  { source: "/Mag/taper-fade.html", destination: "/magazine/taper-fade" },
-  { source: "/Mag/flow-cut.html", destination: "/magazine/flow-cut" },
-  { source: "/Mag/hairorotez.html", destination: "/magazine/hair-prosthesis" },
-  { source: "/Mag/mullet.html", destination: "/magazine/mullet" },
-  { source: "/Mag/tashrifat.html", destination: "/magazine/tashrifat" },
-];
+/**
+ * Sub-path the site is served from. GitHub *project* Pages live at
+ * `https://<user>.github.io/<repo>/`, so the deploy workflow sets
+ * `NEXT_PUBLIC_BASE_PATH=/<repo>` (taken from the Pages configuration).
+ * Leave it empty for a root deployment (custom domain or `<user>.github.io`).
+ *
+ * The same variable is read by `lib/site-paths.ts`, which prefixes the raw
+ * asset/CSS URLs that Next.js does not rewrite automatically.
+ */
+const rawBasePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? "")
+  .trim()
+  .replace(/\/+$/, "");
+const basePath = rawBasePath ? `/${rawBasePath.replace(/^\/+/, "")}` : "";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // GitHub Pages only serves static files: `next build` exports the whole
+  // site into `out/` (routes as `route/index.html`, plus `404.html`).
+  output: "export",
+  // No Next.js image optimizer is available on GitHub Pages.
+  images: { unoptimized: true },
+  // Emit `route/index.html` and link `/route/` so clean URLs work on static
+  // hosts without relying on extensionless-file fallbacks.
+  trailingSlash: true,
+  ...(basePath ? { basePath } : {}),
+  // `cacheComponents` and `partialPrefetching` are not supported together
+  // with `output: "export"`.
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {
@@ -47,13 +36,6 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
-  },
-  async redirects() {
-    return legacyRedirects.map(({ source, destination }) => ({
-      source,
-      destination,
-      permanent: true,
-    }));
   },
 };
 

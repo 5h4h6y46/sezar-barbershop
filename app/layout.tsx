@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { Anton, Cairo, Vazirmatn } from "next/font/google";
 import localFont from "next/font/local";
+import type { CSSProperties } from "react";
+import { withBasePath } from "@/lib/site-paths";
 import { fontVariables } from "./fonts";
 import { SiteFooter } from "./components/layout/Footer/SiteFooter";
 import { SiteHeader } from "./components/layout/Header/SiteHeader";
 import { BackToTop } from "./components/layout/BackToTop";
 import { MobileContactBar } from "./components/layout/MobileContactBar";
 import { SkipLink } from "./components/layout/SkipLink";
+import { MotionProvider } from "./components/motion/MotionProvider";
 import { LanguageProvider } from "./components/providers/LanguageProvider";
 import { PageJsonLd } from "./components/seo/PageJsonLd";
 import { SiteJsonLd } from "./components/seo/SiteJsonLd";
@@ -67,6 +70,15 @@ export const metadata: Metadata = {
   },
 };
 
+// Tileable page backgrounds are public files referenced from `globals.css`.
+// CSS `url(...)` is not rewritten by Next.js, so the base-path-aware URLs are
+// injected as custom properties on <html> and consumed by `.site-bg-*`.
+const backgroundImageVars = {
+  "--site-bg-2-image": `url("${withBasePath("/site-background-2.png")}")`,
+  "--site-bg-3-image": `url("${withBasePath("/site-background-3.png")}")`,
+  "--site-bg-4-image": `url("${withBasePath("/site-background-4.png")}")`,
+} as CSSProperties;
+
 // Only the fields needed for localized structured data are sent to the client
 // (text is resolved from the i18n registry, so body blocks/links are omitted).
 const jsonLdPages: Record<string, SitePageData> = Object.fromEntries(
@@ -91,17 +103,24 @@ export default function RootLayout({
       className={`${vazirmatn.variable} ${cairo.variable} ${anton.variable} ${titrStencil.variable} ${titrZebr.variable} ${fontVariables}`}
       dir="rtl"
       lang="fa"
+      style={backgroundImageVars}
+      // Browser extensions (e.g. Speechify injects `data-speechify-instance`)
+      // can add attributes to <html> before React hydrates. The server can't
+      // know about them, so ignore attribute mismatches on this element only.
+      suppressHydrationWarning
     >
       <body>
         <LanguageProvider>
-          <SkipLink />
-          <SiteHeader />
-          {children}
-          <SiteFooter />
-          <MobileContactBar />
-          <BackToTop />
-          <SiteJsonLd />
-          <PageJsonLd pages={jsonLdPages} />
+          <MotionProvider>
+            <SkipLink />
+            <SiteHeader />
+            {children}
+            <SiteFooter />
+            <MobileContactBar />
+            <BackToTop />
+            <SiteJsonLd />
+            <PageJsonLd pages={jsonLdPages} />
+          </MotionProvider>
         </LanguageProvider>
       </body>
     </html>

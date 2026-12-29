@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { pages, routes } from "./content/site";
 import { SITE_URL } from "./content/types";
 
+// Required for metadata routes when `output: "export"` is enabled.
+export const dynamic = "force-static";
+
 const priorityByGroup: Record<string, number> = {
   main: 0.9,
   hairstyles: 0.8,
@@ -24,7 +27,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return routes.map((route) => {
     const isHome = route.path === "/";
     const isArticle = route.kind === "article" && route.group === "magazine";
-    const url = `${SITE_URL}${isHome ? "/" : route.path}`;
+    // `trailingSlash: true` - the trailing-slash form is the canonical URL.
+    const url = `${SITE_URL}${isHome ? "/" : `${route.path}/`}`;
 
     return {
       url,

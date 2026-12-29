@@ -1,10 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { ui } from "@/app/content/ui";
 import { CONTACT } from "@/app/content/types";
+import { EASE_OUT, tapPress } from "@/lib/animations";
+import { MotionLink } from "../motion/MotionLink";
 import { useLanguage } from "../providers/LanguageProvider";
+import { useRoutePathname } from "../providers/useRoutePathname";
 
 /**
  * Persistent thumb-reachable call/book bar of the mobile version (phones,
@@ -13,20 +15,25 @@ import { useLanguage } from "../providers/LanguageProvider";
  */
 export function MobileContactBar() {
   const { language } = useLanguage();
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   const t = ui[language];
 
   if (pathname === "/booking") return null;
 
   return (
-    <div
+    <motion.div
+      animate={{ opacity: 1, y: 0 }}
       className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-white/10 bg-[#0b0a09]/95 px-3 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] backdrop-blur-xl desktop-mode:hidden"
+      initial={{ opacity: 0, y: 24 }}
       role="region"
       aria-label={t.page.quickActions}
+      transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.2 }}
     >
-      <a
+      <motion.a
         className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 border border-white/20 bg-white/[0.04] text-[12.5px] font-bold text-white"
         href={CONTACT.phoneHref}
+        transition={{ duration: 0.15, ease: EASE_OUT }}
+        whileTap={tapPress}
       >
         <svg
           aria-hidden="true"
@@ -43,14 +50,16 @@ export function MobileContactBar() {
           />
         </svg>
         {t.common.call}
-      </a>
-      <Link
+      </motion.a>
+      <MotionLink
         className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 bg-[#c8101e] text-[12.5px] font-bold text-white"
         href="/booking"
+        transition={{ duration: 0.15, ease: EASE_OUT }}
+        whileTap={tapPress}
       >
         {t.nav.bookShort}
         <span aria-hidden="true">↗</span>
-      </Link>
-    </div>
+      </MotionLink>
+    </motion.div>
   );
 }

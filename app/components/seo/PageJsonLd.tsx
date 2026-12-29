@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import { getPageTranslations } from "@/app/content/i18n";
 import { localizePage } from "@/app/content/i18n/localize";
@@ -11,6 +10,7 @@ import {
 } from "@/app/content/structured-data";
 import type { SitePageData } from "@/app/content/types";
 import { useLanguage } from "../providers/LanguageProvider";
+import { useRoutePathname } from "../providers/useRoutePathname";
 import { JsonLd } from "./JsonLd";
 
 /**
@@ -25,7 +25,7 @@ export function PageJsonLd({
   pages: Record<string, SitePageData>;
 }) {
   const { language } = useLanguage();
-  const pathname = usePathname();
+  const pathname = useRoutePathname();
   const rawPage = pages[pathname];
 
   const page = useMemo(() => {

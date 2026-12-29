@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "motion/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ui, type UiCopy } from "@/app/content/ui";
+import Grainient from "@/components/Grainient";
+import { withBasePath } from "@/lib/site-paths";
 import { getPageTranslations } from "@/app/content/i18n";
 import { localizePage, localizeRelated } from "@/app/content/i18n/localize";
 import {
@@ -13,6 +16,19 @@ import {
   type RelatedItem,
   type SitePageData,
 } from "@/app/content/types";
+import {
+  EASE_OUT,
+  fadeInScale,
+  heroContainer,
+  heroItem,
+  hoverLift,
+  hoverLiftSmall,
+  staggerItem,
+  viewportOnce,
+} from "@/lib/animations";
+import { MotionLink } from "../motion/MotionLink";
+import { Reveal } from "../motion/Reveal";
+import { StaggerGroup } from "../motion/Stagger";
 import { useLanguage, type Language } from "../providers/LanguageProvider";
 import { useDocumentMetadata } from "../providers/useDocumentMetadata";
 import { HomeBackground } from "../sections/HomeBackground/HomeBackground";
@@ -356,13 +372,15 @@ function PageHero({
     >
       {cover && (
         <div aria-hidden="true" className="absolute inset-0 -z-10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <motion.img
             alt=""
-            className="h-full w-full object-cover object-center opacity-25"
+            animate={{ opacity: 0.25, scale: 1 }}
+            className="h-full w-full object-cover object-center"
             decoding="async"
             fetchPriority="high"
-            src={cover.src}
+            initial={{ opacity: 0, scale: 1.05 }}
+            src={withBasePath(cover.src)}
+            transition={{ duration: 1.1, ease: EASE_OUT }}
           />
         </div>
       )}
@@ -371,10 +389,16 @@ function PageHero({
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_20%,rgba(200,16,30,0.22),transparent_55%),linear-gradient(90deg,rgba(6,6,6,0.96)_0%,rgba(6,6,6,0.86)_55%,rgba(6,6,6,0.6)_100%)]"
       />
 
-      <div className={`${CONTAINER} pb-12 pt-[132px] sm:pt-[148px] lg:pb-16 lg:pt-[172px]`}>
-        <nav
+      <motion.div
+        animate="visible"
+        className={`${CONTAINER} pb-12 pt-[132px] sm:pt-[148px] lg:pb-16 lg:pt-[172px]`}
+        initial="hidden"
+        variants={heroContainer}
+      >
+        <motion.nav
           aria-label={t.page.breadcrumb}
           className="mb-5 flex flex-wrap items-center gap-2 text-[11.5px] text-white/50"
+          variants={heroItem}
         >
           <Link className="transition-colors hover:text-white" href="/">
             {t.nav.home}
@@ -398,30 +422,40 @@ function PageHero({
           <span aria-current="page" className="line-clamp-1 text-[#d3b789]">
             {currentCrumb}
           </span>
-        </nav>
+        </motion.nav>
 
-        <p className="mb-4 flex items-center gap-3 text-[11px] font-bold tracking-[0.14em] text-[#dfc08c]">
+        <motion.p
+          className="mb-4 flex items-center gap-3 text-[11px] font-bold tracking-[0.14em] text-[#dfc08c]"
+          variants={heroItem}
+        >
           <span
             aria-hidden="true"
             className="h-[2px] w-8 shrink-0 bg-gradient-to-l from-[#ff4b55] to-[#c8101e]"
           />
           {kindLabel}
-        </p>
+        </motion.p>
 
-        <h1
+        <motion.h1
           className="m-0 max-w-5xl font-titr-zebr text-[clamp(29px,4.2vw,56px)] leading-[1.5] text-[#f7f3ed] [text-shadow:0_14px_36px_rgba(0,0,0,0.45)]"
           id="page-title"
+          variants={heroItem}
         >
           {page.h1}
-        </h1>
+        </motion.h1>
 
         {description && (
-          <p className="mt-5 max-w-3xl text-[14.5px] leading-[2] text-white/70 sm:text-[15.5px]">
+          <motion.p
+            className="mt-5 max-w-3xl text-[14.5px] leading-[2] text-white/70 sm:text-[15.5px]"
+            variants={heroItem}
+          >
             {description}
-          </p>
+          </motion.p>
         )}
 
-        <div className="mt-7 flex flex-wrap items-center gap-2.5">
+        <motion.div
+          className="mt-7 flex flex-wrap items-center gap-2.5"
+          variants={heroItem}
+        >
           {showReadingTime && (
             <span className={CHIP}>
               {minutes} {t.page.minRead}
@@ -439,9 +473,12 @@ function PageHero({
               {t.page.updated}: {formatDate(page.date, language)}
             </span>
           )}
-        </div>
+        </motion.div>
 
-        <div className="mt-8 flex flex-wrap gap-3">
+        <motion.div
+          className="mt-8 flex flex-wrap gap-3"
+          variants={heroItem}
+        >
           {page.kind === "booking" ? (
             <a className={PRIMARY_BTN} href={CONTACT.phoneHref}>
               {t.common.call} · <span dir="ltr">{CONTACT.phoneDisplay}</span>
@@ -464,8 +501,8 @@ function PageHero({
           >
             {t.common.whatsapp}
           </a>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </section>
   );
 }
@@ -534,26 +571,34 @@ function StandardBody({
       >
         <article className="min-w-0">
           {hasToc && (
-            <details className={`${PANEL} mb-6 p-4 lg:hidden`}>
-              <summary className="cursor-pointer text-[12.5px] font-bold text-[#d3b789]">
-                {t.page.tocToggle}
-              </summary>
-              <div className="mt-4">
-                <Toc activeId={activeHeading} title={t.page.toc} toc={toc} />
-              </div>
-            </details>
+            <Reveal className="mb-6 lg:hidden">
+              <details className={`${PANEL} p-4`}>
+                <summary className="cursor-pointer text-[12.5px] font-bold text-[#d3b789]">
+                  {t.page.tocToggle}
+                </summary>
+                <div className="mt-4">
+                  <Toc activeId={activeHeading} title={t.page.toc} toc={toc} />
+                </div>
+              </details>
+            </Reveal>
           )}
 
           <div className={`${PANEL} p-5 sm:p-8 lg:p-10`}>
-            {intro.length > 0 && <BlockFlow blocks={intro} lead />}
+            {intro.length > 0 && (
+              <Reveal amount={0.05}>
+                <BlockFlow blocks={intro} lead />
+              </Reveal>
+            )}
 
             {sections.map((section) => (
-              <section
+              <Reveal
+                amount={0.05}
+                as="section"
                 className="scroll-mt-[96px] border-t border-white/[0.07] pt-7 [&:not(:first-child)]:mt-8"
                 key={section.id}
               >
                 <BlockFlow blocks={section.blocks} />
-              </section>
+              </Reveal>
             ))}
 
             {intro.length === 0 && sections.length === 0 && page.description && (
@@ -566,11 +611,12 @@ function StandardBody({
 
         {hasToc && (
           <aside className="hidden lg:block">
-            <div
+            <Reveal
               className={`${PANEL} sticky top-[96px] max-h-[calc(100vh_-_120px)] overflow-y-auto p-5`}
+              delay={0.1}
             >
               <Toc activeId={activeHeading} title={t.page.toc} toc={toc} />
-            </div>
+            </Reveal>
           </aside>
         )}
       </div>
@@ -622,22 +668,29 @@ function ProfileBody({ page, t }: { page: SitePageData; t: UiCopy }) {
   return (
     <div className={`${CONTAINER} py-12 lg:py-16`}>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className={`${PANEL} self-start p-5 sm:p-8 lg:p-10`}>
+        <Reveal
+          amount={0.08}
+          className={`${PANEL} self-start p-5 sm:p-8 lg:p-10`}
+        >
           {leadParas.length > 0 ? (
             <BlockFlow blocks={leadParas} lead />
           ) : (
             <BlockFlow blocks={allBlocks} lead />
           )}
-        </div>
+        </Reveal>
 
         {portrait && (
-          <div className={`${PANEL} self-start overflow-hidden`}>
+          <Reveal
+            amount={0.1}
+            className={`${PANEL} self-start overflow-hidden`}
+            delay={0.1}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               alt={portrait.alt}
               className="aspect-[4/5] w-full object-cover"
               decoding="async"
-              src={portrait.src}
+              src={withBasePath(portrait.src)}
             />
             <div className="flex items-center justify-between gap-3 p-4">
               <span className="text-[13px] font-extrabold text-white">
@@ -645,21 +698,27 @@ function ProfileBody({ page, t }: { page: SitePageData; t: UiCopy }) {
               </span>
               <span className="text-[11px] text-[#d3b789]">Iman Sezar</span>
             </div>
-          </div>
+          </Reveal>
         )}
       </div>
 
       {facts.length > 0 && (
         <section className="mt-12">
-          <div className="mb-6 flex items-center gap-3">
+          <Reveal className="mb-6 flex items-center gap-3">
             <span aria-hidden="true" className="h-[2px] w-8 bg-[#c8101e]" />
             <h2 className="m-0 text-[clamp(20px,2.2vw,28px)] font-extrabold text-white">
               {t.page.profileFacts}
             </h2>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          </Reveal>
+          <StaggerGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {facts.map((fact, index) => (
-              <article className={`${PANEL} p-5`} key={fact.title}>
+              <motion.article
+                className={`${PANEL} p-5`}
+                key={fact.title}
+                transition={{ duration: 0.22, ease: EASE_OUT }}
+                variants={staggerItem}
+                whileHover={hoverLiftSmall}
+              >
                 <span className="mb-3 block text-[12px] font-bold tracking-wider text-[#c8101e]">
                   {String(index + 1).padStart(2, "0")}
                 </span>
@@ -669,16 +728,16 @@ function ProfileBody({ page, t }: { page: SitePageData; t: UiCopy }) {
                 <p className="m-0 text-[13.5px] leading-[2] text-white/70">
                   {fact.text}
                 </p>
-              </article>
+              </motion.article>
             ))}
-          </div>
+          </StaggerGroup>
         </section>
       )}
 
       {tail.length > 0 && (
-        <div className={`${PANEL} mt-6 p-5 sm:p-8`}>
+        <Reveal className={`${PANEL} mt-6 p-5 sm:p-8`}>
           <BlockFlow blocks={tail} />
-        </div>
+        </Reveal>
       )}
 
       {gallery.length > 0 && (
@@ -708,12 +767,12 @@ function ProductsBody({ page, t }: { page: SitePageData; t: UiCopy }) {
   return (
     <div className={`${CONTAINER} py-12 lg:py-16`}>
       {intro.length > 0 && (
-        <div className={`${PANEL} mb-8 p-5 sm:p-8`}>
+        <Reveal className={`${PANEL} mb-8 p-5 sm:p-8`}>
           <BlockFlow blocks={intro} lead />
-        </div>
+        </Reveal>
       )}
 
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="mb-2 flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-[#d3b789]">
             <span aria-hidden="true" className="h-[2px] w-7 bg-[#c8101e]" />
@@ -728,15 +787,18 @@ function ProductsBody({ page, t }: { page: SitePageData; t: UiCopy }) {
             {t.page.buyCall}
           </a>
         )}
-      </div>
+      </Reveal>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <StaggerGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {products.map((product, index) => {
           const image = page.images[index];
           return (
-            <article
+            <motion.article
               className={`${PANEL} group flex flex-col overflow-hidden transition-colors hover:border-[#c8101e]/60`}
               key={product.id}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+              variants={staggerItem}
+              whileHover={hoverLift}
             >
               {image && (
                 <div className="aspect-[4/3] overflow-hidden bg-[#121110]">
@@ -746,7 +808,7 @@ function ProductsBody({ page, t }: { page: SitePageData; t: UiCopy }) {
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
                     decoding="async"
                     loading="lazy"
-                    src={image.src}
+                    src={withBasePath(image.src)}
                   />
                 </div>
               )}
@@ -778,13 +840,13 @@ function ProductsBody({ page, t }: { page: SitePageData; t: UiCopy }) {
                   )}
                 </div>
               </div>
-            </article>
+            </motion.article>
           );
         })}
-      </div>
+      </StaggerGroup>
 
       {restSections.length > 0 && (
-        <div className={`${PANEL} mt-10 p-5 sm:p-8 lg:p-10`}>
+        <Reveal className={`${PANEL} mt-10 p-5 sm:p-8 lg:p-10`}>
           {restSections.map((section) => (
             <section
               className="scroll-mt-[96px] border-t border-white/[0.07] pt-7 [&:not(:first-child)]:mt-8"
@@ -793,7 +855,7 @@ function ProductsBody({ page, t }: { page: SitePageData; t: UiCopy }) {
               <BlockFlow blocks={section.blocks} />
             </section>
           ))}
-        </div>
+        </Reveal>
       )}
 
       {restImages.length > 0 && (
@@ -848,7 +910,7 @@ function BookingBody({ page, t }: { page: SitePageData; t: UiCopy }) {
   return (
     <div className={`${CONTAINER} py-12 lg:py-16`}>
       {paragraphs.length > 0 && (
-        <div className={`${PANEL} p-5 sm:p-8`}>
+        <Reveal className={`${PANEL} p-5 sm:p-8`}>
           {paragraphs.map((paragraph, index) => (
             <p
               className={
@@ -861,24 +923,29 @@ function BookingBody({ page, t }: { page: SitePageData; t: UiCopy }) {
               {paragraph}
             </p>
           ))}
-        </div>
+        </Reveal>
       )}
 
       <section className="mt-12">
-        <div className="mb-2 flex items-center gap-3">
-          <span aria-hidden="true" className="h-[2px] w-8 bg-[#c8101e]" />
-          <h2 className="m-0 text-[clamp(22px,2.4vw,30px)] font-extrabold text-white">
-            {t.page.teamTitle}
-          </h2>
-        </div>
-        <p className="mb-6 max-w-2xl text-[13.5px] leading-[2] text-white/60">
-          {t.page.teamText}
-        </p>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Reveal>
+          <div className="mb-2 flex items-center gap-3">
+            <span aria-hidden="true" className="h-[2px] w-8 bg-[#c8101e]" />
+            <h2 className="m-0 text-[clamp(22px,2.4vw,30px)] font-extrabold text-white">
+              {t.page.teamTitle}
+            </h2>
+          </div>
+          <p className="mb-6 max-w-2xl text-[13.5px] leading-[2] text-white/60">
+            {t.page.teamText}
+          </p>
+        </Reveal>
+        <StaggerGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {team.map((member) => (
-            <article
+            <motion.article
               className={`${PANEL} group flex flex-col overflow-hidden transition-colors hover:border-[#c8101e]/60`}
               key={member.name}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+              variants={staggerItem}
+              whileHover={hoverLiftSmall}
             >
               {member.photo && (
                 <div className="aspect-[4/5] overflow-hidden bg-[#121110]">
@@ -888,7 +955,7 @@ function BookingBody({ page, t }: { page: SitePageData; t: UiCopy }) {
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
                     decoding="async"
                     loading="lazy"
-                    src={member.photo.src}
+                    src={withBasePath(member.photo.src)}
                   />
                 </div>
               )}
@@ -906,23 +973,28 @@ function BookingBody({ page, t }: { page: SitePageData; t: UiCopy }) {
                   {t.common.call}
                 </a>
               </div>
-            </article>
+            </motion.article>
           ))}
-        </div>
+        </StaggerGroup>
       </section>
 
       <section className="mt-12">
-        <h2 className="m-0 mb-5 text-[clamp(20px,2.2vw,28px)] font-extrabold text-white">
-          {t.page.quickActions}
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Reveal>
+          <h2 className="m-0 mb-5 text-[clamp(20px,2.2vw,28px)] font-extrabold text-white">
+            {t.page.quickActions}
+          </h2>
+        </Reveal>
+        <StaggerGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {quickActions.map((action) => (
-            <a
+            <motion.a
               className={`${PANEL} group flex items-center justify-between gap-3 p-5 transition-colors hover:border-[#c8101e]/60`}
               href={action.href}
               key={action.label}
               rel={action.external ? "noopener noreferrer" : undefined}
               target={action.external ? "_blank" : undefined}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+              variants={staggerItem}
+              whileHover={hoverLiftSmall}
             >
               <span>
                 <span className="block text-[14px] font-extrabold text-white">
@@ -938,17 +1010,24 @@ function BookingBody({ page, t }: { page: SitePageData; t: UiCopy }) {
               >
                 ↗
               </span>
-            </a>
+            </motion.a>
           ))}
-        </div>
+        </StaggerGroup>
       </section>
 
       <section className="mt-12">
-        <h2 className="m-0 mb-5 text-[clamp(20px,2.2vw,28px)] font-extrabold text-white">
-          {t.page.branchesTitle}
-        </h2>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <article className={`${PANEL} p-6 sm:p-8`}>
+        <Reveal>
+          <h2 className="m-0 mb-5 text-[clamp(20px,2.2vw,28px)] font-extrabold text-white">
+            {t.page.branchesTitle}
+          </h2>
+        </Reveal>
+        <StaggerGroup className="grid gap-4 lg:grid-cols-2">
+          <motion.article
+            className={`${PANEL} p-6 sm:p-8`}
+            transition={{ duration: 0.22, ease: EASE_OUT }}
+            variants={staggerItem}
+            whileHover={hoverLiftSmall}
+          >
             <span className="mb-3 inline-block border border-[#c8101e]/50 bg-[#c8101e]/10 px-2.5 py-1 text-[10.5px] font-bold text-[#f0b5b9]">
               {home.shirazBadge}
             </span>
@@ -975,9 +1054,14 @@ function BookingBody({ page, t }: { page: SitePageData; t: UiCopy }) {
                 {t.common.viewMap}
               </a>
             </div>
-          </article>
+          </motion.article>
 
-          <article className={`${PANEL} p-6 sm:p-8`}>
+          <motion.article
+            className={`${PANEL} p-6 sm:p-8`}
+            transition={{ duration: 0.22, ease: EASE_OUT }}
+            variants={staggerItem}
+            whileHover={hoverLiftSmall}
+          >
             <span className="mb-3 inline-block border border-white/20 bg-white/[0.05] px-2.5 py-1 text-[10.5px] font-bold text-white/75">
               {home.kishBadge}
             </span>
@@ -1004,8 +1088,8 @@ function BookingBody({ page, t }: { page: SitePageData; t: UiCopy }) {
                 {home.kishWhatsapp}
               </a>
             </div>
-          </article>
-        </div>
+          </motion.article>
+        </StaggerGroup>
       </section>
     </div>
   );
@@ -1030,9 +1114,15 @@ function MagazineBody({
   return (
     <div className={`${CONTAINER} py-12 lg:py-16`}>
       {featured && (
-        <Link
+        <MotionLink
           className={`${PANEL} group grid overflow-hidden transition-colors hover:border-[#c8101e]/60 lg:grid-cols-2`}
           href={featured.path}
+          initial="hidden"
+          transition={{ duration: 0.22, ease: EASE_OUT }}
+          variants={fadeInScale}
+          viewport={viewportOnce}
+          whileHover={hoverLiftSmall}
+          whileInView="visible"
         >
           {featured.image && (
             <div className="aspect-[16/10] overflow-hidden bg-[#121110] lg:aspect-auto lg:min-h-[340px]">
@@ -1041,7 +1131,7 @@ function MagazineBody({
                 alt={featured.title}
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
                 decoding="async"
-                src={featured.image}
+                src={withBasePath(featured.image)}
               />
             </div>
           )}
@@ -1065,15 +1155,18 @@ function MagazineBody({
               </span>
             </span>
           </div>
-        </Link>
+        </MotionLink>
       )}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <StaggerGroup className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {rest.map((article) => (
-          <Link
+          <MotionLink
             className={`${PANEL} group flex flex-col overflow-hidden transition-colors hover:border-[#c8101e]/60`}
             href={article.path}
             key={article.key}
+            transition={{ duration: 0.22, ease: EASE_OUT }}
+            variants={staggerItem}
+            whileHover={hoverLift}
           >
             {article.image && (
               <div className="aspect-[16/10] overflow-hidden bg-[#121110]">
@@ -1083,7 +1176,7 @@ function MagazineBody({
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
                   decoding="async"
                   loading="lazy"
-                  src={article.image}
+                  src={withBasePath(article.image)}
                 />
               </div>
             )}
@@ -1107,9 +1200,9 @@ function MagazineBody({
                 </span>
               </span>
             </div>
-          </Link>
+          </MotionLink>
         ))}
-      </div>
+      </StaggerGroup>
     </div>
   );
 }
@@ -1127,9 +1220,12 @@ function RelatedCard({
 }) {
   const isEnglish = language === "en";
   return (
-    <Link
+    <MotionLink
       className={`${PANEL} group flex h-full flex-col overflow-hidden transition-colors hover:border-[#c8101e]/60`}
       href={item.path}
+      transition={{ duration: 0.22, ease: EASE_OUT }}
+      variants={staggerItem}
+      whileHover={hoverLift}
     >
       {item.image && (
         <div className="aspect-[16/10] overflow-hidden bg-[#121110]">
@@ -1139,7 +1235,7 @@ function RelatedCard({
             className="h-full w-full object-cover opacity-85 transition duration-500 group-hover:scale-[1.04] group-hover:opacity-100"
             decoding="async"
             loading="lazy"
-            src={item.image}
+            src={withBasePath(item.image)}
           />
         </div>
       )}
@@ -1162,52 +1258,74 @@ function RelatedCard({
           </span>
         </span>
       </div>
-    </Link>
+    </MotionLink>
   );
 }
 
 function CtaBand({ t }: { t: UiCopy }) {
   return (
     <section className={`${CONTAINER} pb-16 pt-4 lg:pb-20`}>
-      <div className="relative overflow-hidden border border-[#c8101e]/35 bg-[radial-gradient(ellipse_at_top_right,rgba(200,16,30,0.32),transparent_60%),linear-gradient(135deg,#160b0a,#0b0a09)] p-7 sm:p-10 lg:p-14">
+      <Reveal className="relative overflow-hidden border border-[#c8101e]/35 bg-[radial-gradient(ellipse_at_top_right,rgba(200,16,30,0.32),transparent_60%),linear-gradient(135deg,#160b0a,#0b0a09)] p-7 sm:p-10 lg:p-14">
+        {/* Ambient grainy gradient (React Bits Grainient): purely decorative. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-30"
+        >
+          <Grainient
+            clickSwirl={false}
+            colors={["#150a09", "#3b0a0e", "#c8101e", "#ff4b55", "#e2c99b"]}
+            grainAmount={0.06}
+            grainAnimated={false}
+            interactive={false}
+            scale={1.15}
+            speed={0.3}
+            type="radial"
+          />
+        </div>
         <span
           aria-hidden="true"
-          className="absolute -left-10 -top-16 h-56 w-56 rounded-full bg-[#c8101e]/15 blur-3xl"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(11,10,9,0.8)_0%,rgba(11,10,9,0.4)_55%,rgba(11,10,9,0.62)_100%)]"
         />
-        <p className="mb-3 flex items-center gap-3 text-[11px] font-bold tracking-[0.16em] text-[#dfc08c]">
-          <span aria-hidden="true" className="h-[2px] w-8 bg-[#c8101e]" />
-          {t.page.ctaEyebrow}
-        </p>
-        <h2 className="m-0 max-w-2xl font-titr-zebr text-[clamp(26px,3.2vw,42px)] leading-[1.55] text-[#f7f3ed]">
-          {t.page.ctaTitle}
-        </h2>
-        <p className="mb-0 mt-4 max-w-2xl text-[14px] leading-[2] text-white/65">
-          {t.page.ctaText}
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link className={PRIMARY_BTN} href="/booking">
-            {t.nav.book}
-          </Link>
-          <a className={OUTLINE_BTN} href={CONTACT.phoneHref}>
-            {t.common.call}
-          </a>
-          <a
-            className={OUTLINE_BTN}
-            href={CONTACT.whatsapp}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {t.common.whatsapp}
-          </a>
+        <div className="relative">
+          <span
+            aria-hidden="true"
+            className="absolute -left-10 -top-16 h-56 w-56 rounded-full bg-[#c8101e]/15 blur-3xl"
+          />
+          <p className="mb-3 flex items-center gap-3 text-[11px] font-bold tracking-[0.16em] text-[#dfc08c]">
+            <span aria-hidden="true" className="h-[2px] w-8 bg-[#c8101e]" />
+            {t.page.ctaEyebrow}
+          </p>
+          <h2 className="m-0 max-w-2xl font-titr-zebr text-[clamp(26px,3.2vw,42px)] leading-[1.55] text-[#f7f3ed]">
+            {t.page.ctaTitle}
+          </h2>
+          <p className="mb-0 mt-4 max-w-2xl text-[14px] leading-[2] text-white/65">
+            {t.page.ctaText}
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link className={PRIMARY_BTN} href="/booking">
+              {t.nav.book}
+            </Link>
+            <a className={OUTLINE_BTN} href={CONTACT.phoneHref}>
+              {t.common.call}
+            </a>
+            <a
+              className={OUTLINE_BTN}
+              href={CONTACT.whatsapp}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {t.common.whatsapp}
+            </a>
+          </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }
 
 /* --------------------------------- Progress -------------------------------- */
 
-function ReadingProgress() {
+function ReadingProgress({ isEnglish }: { isEnglish: boolean }) {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -1240,9 +1358,12 @@ function ReadingProgress() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-x-0 top-[72px] z-40 h-[3px] bg-white/5"
     >
-      <div
-        className="h-full bg-gradient-to-l from-[#ff4b55] to-[#c8101e] transition-[width] duration-150 ease-out"
-        style={{ width: `${progress}%` }}
+      <motion.div
+        animate={{ scaleX: progress / 100 }}
+        className="h-full w-full bg-gradient-to-l from-[#ff4b55] to-[#c8101e]"
+        initial={false}
+        style={{ transformOrigin: isEnglish ? "left" : "right" }}
+        transition={{ duration: 0.15, ease: "easeOut" }}
       />
     </div>
   );
@@ -1333,7 +1454,7 @@ export function PageRenderer({
       lang={language}
       tabIndex={-1}
     >
-      {isArticle && <ReadingProgress />}
+      {isArticle && <ReadingProgress isEnglish={isEnglish} />}
       <PageHero language={language} page={localizedPage} t={t} />
       <div className="relative">
         <HomeBackground />
@@ -1345,7 +1466,7 @@ export function PageRenderer({
               aria-label={`${t.page.prevArticle} / ${t.page.nextArticle}`}
               className={`${CONTAINER} mt-10 border-t border-white/10 pt-8`}
             >
-              <div className="grid gap-3 sm:grid-cols-2">
+              <Reveal className="grid gap-3 sm:grid-cols-2">
                 {previousArticle ? (
                   <Link
                     className={`${PANEL} group flex flex-col gap-2 p-5 transition-colors hover:border-[#c8101e]/60`}
@@ -1382,19 +1503,19 @@ export function PageRenderer({
                 ) : (
                   <span aria-hidden="true" />
                 )}
-              </div>
+              </Reveal>
             </nav>
           )}
 
           {localizedRelated.length > 0 && (
             <section aria-label={t.page.related} className={`${CONTAINER} mt-2`}>
-              <div className="mb-6 flex items-center gap-3">
+              <Reveal className="mb-6 flex items-center gap-3">
                 <span aria-hidden="true" className="h-[2px] w-8 bg-[#c8101e]" />
                 <h2 className="m-0 text-[clamp(20px,2.2vw,28px)] font-extrabold text-white">
                   {t.page.related}
                 </h2>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              </Reveal>
+              <StaggerGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {localizedRelated.map((item) => (
                   <RelatedCard
                     item={item}
@@ -1403,7 +1524,7 @@ export function PageRenderer({
                     t={t}
                   />
                 ))}
-              </div>
+              </StaggerGroup>
             </section>
           )}
 

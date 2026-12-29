@@ -263,16 +263,17 @@ body {
   background-size: 836px auto;
 }
 
+/* URLs are injected by `app/layout.tsx` so they honor the deploy base path. */
 .site-bg-2 {
-  background-image: url("/site-background-2.png");
+  background-image: var(--site-bg-2-image);
 }
 
 .site-bg-3 {
-  background-image: url("/site-background-3.png");
+  background-image: var(--site-bg-3-image);
 }
 
 .site-bg-4 {
-  background-image: url("/site-background-4.png");
+  background-image: var(--site-bg-4-image);
 }
 
 /* Hero motion */

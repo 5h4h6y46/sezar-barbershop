@@ -4,6 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ui } from "@/app/content/ui";
 import { CONTACT } from "@/app/content/types";
+import { withBasePath } from "@/lib/site-paths";
+import { Reveal } from "../../motion/Reveal";
+import { StaggerGroup, StaggerItem } from "../../motion/Stagger";
 import { useLanguage } from "../../providers/LanguageProvider";
 
 const headingClass =
@@ -31,10 +34,14 @@ export function SiteFooter() {
     <footer className="relative border-t border-white/10 bg-[#060606] text-white">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-[#c8101e]/70 to-transparent" />
       <div className="mx-auto w-[calc(100%_-_2rem)] max-w-[1240px] py-12 pb-24 desktop-mode:pb-12 sm:w-[calc(100%_-_3rem)] lg:py-16">
-        <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr_1fr_0.85fr_1.1fr]">
-          <div>
-            <Link
-              aria-label={t.common.brand}
+        <StaggerGroup
+          amount={0.1}
+          className="grid gap-10 lg:grid-cols-[1.15fr_1fr_1fr_0.85fr_1.1fr]"
+        >
+          <StaggerItem>
+            <div>
+              <Link
+                aria-label={t.common.brand}
               className="inline-flex items-center transition-transform duration-300 hover:scale-[1.03]"
               href="/"
             >
@@ -42,7 +49,7 @@ export function SiteFooter() {
                 alt={t.common.brand}
                 className="h-[58px] w-auto brightness-110"
                 height={1024}
-                src="/logo.png"
+                src={withBasePath("/logo.png")}
                 width={1536}
               />
             </Link>
@@ -67,52 +74,60 @@ export function SiteFooter() {
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                {t.common.instagram}
-              </a>
+                  {t.common.instagram}
+                </a>
+              </div>
             </div>
-          </div>
+          </StaggerItem>
 
-          <nav aria-label={f.services.title}>
-            <ColumnHeading>{f.services.title}</ColumnHeading>
-            <ul className="m-0 list-none space-y-0.5 p-0">
-              {f.services.links.map((link) => (
-                <li key={link.href}>
-                  <Link className={linkClass} href={link.href}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <StaggerItem>
+            <nav aria-label={f.services.title}>
+              <ColumnHeading>{f.services.title}</ColumnHeading>
+              <ul className="m-0 list-none space-y-0.5 p-0">
+                {f.services.links.map((link) => (
+                  <li key={link.href}>
+                    <Link className={linkClass} href={link.href}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </StaggerItem>
 
-          <nav aria-label={f.magazine.title}>
-            <ColumnHeading>{f.magazine.title}</ColumnHeading>
-            <ul className="m-0 list-none space-y-0.5 p-0">
-              {f.magazine.links.map((link) => (
-                <li key={link.href}>
-                  <Link className={linkClass} href={link.href}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <StaggerItem>
+            <nav aria-label={f.magazine.title}>
+              <ColumnHeading>{f.magazine.title}</ColumnHeading>
+              <ul className="m-0 list-none space-y-0.5 p-0">
+                {f.magazine.links.map((link) => (
+                  <li key={link.href}>
+                    <Link className={linkClass} href={link.href}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </StaggerItem>
 
-          <nav aria-label={f.pages.title}>
-            <ColumnHeading>{f.pages.title}</ColumnHeading>
-            <ul className="m-0 list-none space-y-0.5 p-0">
-              {f.pages.links.map((link) => (
-                <li key={link.href}>
-                  <Link className={linkClass} href={link.href}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <StaggerItem>
+            <nav aria-label={f.pages.title}>
+              <ColumnHeading>{f.pages.title}</ColumnHeading>
+              <ul className="m-0 list-none space-y-0.5 p-0">
+                {f.pages.links.map((link) => (
+                  <li key={link.href}>
+                    <Link className={linkClass} href={link.href}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </StaggerItem>
 
-          <div>
-            <ColumnHeading>{f.contact.title}</ColumnHeading>
+          <StaggerItem>
+            <div>
+              <ColumnHeading>{f.contact.title}</ColumnHeading>
             <ul className="m-0 list-none space-y-2.5 p-0 text-[12.5px] text-white/60">
               <li>
                 <a
@@ -158,10 +173,11 @@ export function SiteFooter() {
               {f.contact.booking}
               <span aria-hidden="true">↗</span>
             </Link>
-          </div>
-        </div>
+            </div>
+          </StaggerItem>
+        </StaggerGroup>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-5 text-[11.5px] text-white/40 sm:flex-row">
+        <Reveal className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-5 text-[11.5px] text-white/40 sm:flex-row">
           <p className="m-0">{f.rights}</p>
           <div className="flex items-center gap-4">
             <Link className="transition-colors hover:text-white/75" href="/magazine">
@@ -176,7 +192,7 @@ export function SiteFooter() {
               {t.nav.bookShort}
             </Link>
           </div>
-        </div>
+        </Reveal>
       </div>
     </footer>
   );

@@ -1,7 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { ui } from "@/app/content/ui";
+import { EASE_OUT, hoverLiftSmall, staggerItem } from "@/lib/animations";
+import { withBasePath } from "@/lib/site-paths";
+import { MotionLink } from "../../motion/MotionLink";
+import { StaggerGroup } from "../../motion/Stagger";
 import { useLanguage } from "../../providers/LanguageProvider";
 
 const tiles = {
@@ -34,13 +37,19 @@ export function CategoryDesktop() {
       aria-label={t.home.servicesEyebrow}
       className="mx-auto w-[calc(100%_-_2rem)] max-w-[1240px] border-t border-white/10 py-8 sm:w-[calc(100%_-_3rem)] lg:py-10"
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" dir="ltr">
+      <StaggerGroup
+        amount={0.1}
+        className="grid grid-cols-1 gap-3 [direction:ltr] sm:grid-cols-2 lg:grid-cols-4"
+      >
         {tiles[language].map((tile) => (
-          <Link
+          <MotionLink
             aria-label={tile.label}
             className="group relative block overflow-hidden border border-white/10 bg-[#0c0b0a] transition-colors hover:border-[#c8101e]/70"
             href={tile.href}
             key={tile.src}
+            transition={{ duration: 0.22, ease: EASE_OUT }}
+            variants={staggerItem}
+            whileHover={hoverLiftSmall}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -48,16 +57,16 @@ export function CategoryDesktop() {
               className="block aspect-[500/233] h-auto w-full object-cover transition duration-500 group-hover:scale-[1.04]"
               decoding="async"
               loading="lazy"
-              src={tile.src}
+              src={withBasePath(tile.src)}
             />
             {language !== "fa" && (
               <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent px-3 pb-2.5 pt-10 text-[12px] font-extrabold text-white">
                 {tile.label}
               </span>
             )}
-          </Link>
+          </MotionLink>
         ))}
-      </div>
+      </StaggerGroup>
     </section>
   );
 }

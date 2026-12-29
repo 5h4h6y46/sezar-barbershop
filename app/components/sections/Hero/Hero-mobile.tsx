@@ -1,5 +1,6 @@
 "use client";
 
+import { withBasePath } from "@/lib/site-paths";
 import { useHeroContent } from "./Hero-shared";
 import styles from "./Hero-responsive.module.css";
 
@@ -34,9 +35,12 @@ export function HeroMobile() {
   return (
     <section
       aria-label={copy.section}
-      className={`relative isolate flex min-h-[92svh] w-full flex-col overflow-hidden border-b-2 border-white/20 bg-[#080808] bg-[url('/assets/hero-bg-1.png')] bg-cover bg-right bg-no-repeat [--hero-portrait:min(124vw,calc(100svh-270px),620px)] [direction:ltr] [@media(max-height:599px)_and_(min-width:480px)]:[--hero-portrait:min(74vw,78svh,430px)] ${styles.mobile}`}
+      className={`relative isolate flex min-h-[92svh] w-full flex-col overflow-hidden border-b-2 border-white/20 bg-[#080808] bg-cover bg-right bg-no-repeat [--hero-portrait:min(124vw,calc(100svh-270px),620px)] [direction:ltr] [@media(max-height:599px)_and_(min-width:480px)]:[--hero-portrait:min(74vw,78svh,430px)] ${styles.mobile}`}
       data-lang={language}
       id="home-mobile"
+      style={{
+        backgroundImage: `url("${withBasePath("/assets/hero-bg-1.png")}")`,
+      }}
     >
       {/* Red grunge texture behind the copy */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -44,7 +48,7 @@ export function HeroMobile() {
         aria-hidden="true"
         alt=""
         className="pointer-events-none absolute -top-8 left-1/2 -z-10 h-auto w-[140%] max-w-none -translate-x-1/2 object-cover opacity-30 mix-blend-color"
-        src="/assets/design/sezar/lkkl.png"
+        src={withBasePath("/assets/design/sezar/lkkl.png")}
       />
       {/* Shade: dark behind the top copy and left side, open over the right. */}
       <div
@@ -63,7 +67,7 @@ export function HeroMobile() {
           className="hero-portrait-in block h-auto w-full [filter:drop-shadow(-18px_0_30px_rgba(0,0,0,0.5))]"
           decoding="async"
           fetchPriority="high"
-          src="/assets/design/sezar/hero-portrait.webp"
+          src={withBasePath("/assets/design/sezar/hero-portrait.webp")}
           alt={copy.portraitAlt}
         />
       </div>
@@ -108,7 +112,7 @@ export function HeroMobile() {
             alt=""
             aria-hidden="true"
             className={`hero-rise hero-delay-2 mt-[clamp(8px,1.6svh,12px)] mb-0 mr-auto block h-auto w-[clamp(104px,32vw,170px)] opacity-95 [@media(max-height:599px)_and_(min-width:480px)]:mt-2 [@media(max-height:599px)_and_(min-width:480px)]:w-[clamp(90px,16vw,130px)] [@media(max-height:700px)]:mt-1.5 ${styles.tpBrush}`}
-            src="/assets/design/red-brush.svg"
+            src={withBasePath("/assets/design/red-brush.svg")}
           />
         </div>
 

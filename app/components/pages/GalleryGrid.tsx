@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import {
   useCallback,
   useEffect,
@@ -9,6 +10,9 @@ import {
 } from "react";
 import { ui } from "@/app/content/ui";
 import type { GalleryImage } from "@/app/content/types";
+import { EASE_OUT, staggerItem } from "@/lib/animations";
+import { withBasePath } from "@/lib/site-paths";
+import { StaggerGroup } from "../motion/Stagger";
 import { useLanguage } from "../providers/LanguageProvider";
 
 type GalleryGridProps = {
@@ -112,7 +116,7 @@ export function GalleryGrid({
       if (!neighbor) continue;
       const preload = new Image();
       preload.decoding = "async";
-      preload.src = neighbor.src;
+      preload.src = withBasePath(neighbor.src);
     }
   }, [active, count, images]);
 
@@ -140,9 +144,16 @@ export function GalleryGrid({
 
   return (
     <>
-      <div className="columns-2 gap-3 sm:columns-3 lg:columns-4">
+      <StaggerGroup
+        amount={0.02}
+        className="columns-2 gap-3 sm:columns-3 lg:columns-4"
+      >
         {images.slice(0, shown).map((image, index) => (
-          <figure className="mb-3 break-inside-avoid" key={`${image.src}-${index}`}>
+          <motion.figure
+            className="mb-3 break-inside-avoid"
+            key={`${image.src}-${index}`}
+            variants={staggerItem}
+          >
             <button
               aria-label={`${t.viewImage}: ${image.alt}`}
               className="group relative block w-full cursor-zoom-in overflow-hidden border border-white/10 bg-[#121110] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8101e]"
@@ -158,7 +169,7 @@ export function GalleryGrid({
                 className="block h-auto w-full transition duration-500 group-hover:scale-[1.04]"
                 decoding="async"
                 loading={index < 4 ? "eager" : "lazy"}
-                src={image.src}
+                src={withBasePath(image.src)}
               />
               <span
                 aria-hidden="true"
@@ -175,9 +186,9 @@ export function GalleryGrid({
                 +
               </span>
             </button>
-          </figure>
+          </motion.figure>
         ))}
-      </div>
+      </StaggerGroup>
 
       {shown < count && (
         <div className="mt-6 flex justify-center">
@@ -192,11 +203,16 @@ export function GalleryGrid({
         </div>
       )}
 
-      {current && (
-        <div
+      <AnimatePresence>
+        {current && (
+        <motion.div
           aria-label={t.gallery}
           aria-modal="true"
+          animate={{ opacity: 1 }}
           className="fixed inset-0 z-[200] flex touch-pan-y select-none flex-col overscroll-contain bg-black/95 backdrop-blur-sm"
+          exit={{ opacity: 0 }}
+          initial={{ opacity: 0 }}
+          key="gallery-lightbox"
           onClick={() => {
             if (suppressClickRef.current) {
               suppressClickRef.current = false;
@@ -208,6 +224,7 @@ export function GalleryGrid({
           onTouchStart={handleTouchStart}
           ref={dialogRef}
           role="dialog"
+          transition={{ duration: 0.22, ease: EASE_OUT }}
         >
           <div
             className="flex items-center justify-between px-4 py-3 text-white/80 sm:px-6"
@@ -243,14 +260,20 @@ export function GalleryGrid({
             >
               ‹
             </button>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              alt={current.alt}
-              className="max-h-full max-w-full select-none object-contain"
-              draggable={false}
-              onClick={(event) => event.stopPropagation()}
-              src={current.src}
-            />
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.img
+                alt={current.alt}
+                animate={{ opacity: 1, scale: 1 }}
+                className="max-h-full max-w-full select-none object-contain"
+                draggable={false}
+                exit={{ opacity: 0, scale: 0.97 }}
+                initial={{ opacity: 0, scale: 0.96 }}
+                key={current.src}
+                onClick={(event) => event.stopPropagation()}
+                src={withBasePath(current.src)}
+                transition={{ duration: 0.24, ease: EASE_OUT }}
+              />
+            </AnimatePresence>
             <button
               aria-label={t.next}
               className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-white/20 bg-black/60 text-2xl leading-none text-white transition-colors hover:border-white/60 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfc08c] sm:right-5"
@@ -271,8 +294,9 @@ export function GalleryGrid({
           >
             {current.alt}
           </p>
-        </div>
-      )}
+        </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
