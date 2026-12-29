@@ -1,0 +1,53 @@
+/* Inline neon accent shared by section eyebrows, page heroes and CTA bands. */
+.host {
+  --neon-sign-h: clamp(32px, 3vw, 40px);
+  --neon-sign-aspect: 5;
+  --neon-sign-color: #ffd08a;
+  position: relative;
+  display: block;
+  flex: 0 1 auto;
+  width: calc(var(--neon-sign-h) * var(--neon-sign-aspect));
+  max-width: 100%;
+  min-width: 0;
+  height: var(--neon-sign-h);
+  /* The sign is centred in its canvas with an 8% side margin (scale 0.84);
+     pull the box over that empty margin so the glowing text sits close to
+     the accent bar next to it, like the original eyebrow copy. */
+  margin-inline-start: calc(
+    min(var(--neon-sign-h) * var(--neon-sign-aspect), 100%) * -0.08
+  );
+}
+
+.sign {
+  font-size: calc(var(--neon-sign-h) * 0.92);
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+/* Shown when WebGL2 is unavailable; match the inline fallback below. */
+.sign :global(.neon-text__plain) {
+  padding-inline: 8%;
+  font-size: inherit;
+  line-height: 1;
+  letter-spacing: inherit;
+  white-space: nowrap;
+}
+
+/* Shown during SSR and until the host scrolls into view. */
+.fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 8%;
+  color: var(--neon-sign-color);
+  font-size: calc(var(--neon-sign-h) * 0.92);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-shadow:
+    0 0 0.06em currentColor,
+    0 0 0.18em currentColor,
+    0 0 0.42em currentColor;
+}

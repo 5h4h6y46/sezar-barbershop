@@ -694,9 +694,9 @@ const weld = (curves, radius, loose) => {
 
 /**
  * Isolated ink blobs that are a single dot (one distance-field peak) or a
- * cluster of touching dots (one peak per dot). Blobs that do not match the
- * shape of a dot cluster, such as letter bodies, are left for the centreline
- * pass to trace.
+ * cluster of touching dots (one peak per dot, each on its own core). Blobs
+ * that do not match the shape of a dot cluster, such as letter bodies, are
+ * left for the centreline pass to trace.
  */
 const dotBlobs = (field, width, height, size) => {
   const seen = new Uint8Array(field.length);
@@ -790,6 +790,36 @@ const dotBlobs = (field, width, height, size) => {
     if (uMax - uMin + 1 > deep * (2.5 * dots + 0.9)) continue;
     if (vMax - vMin + 1 > deep * 3.4) continue;
     if (centres.some(peak => peak[2] < deep * 0.6)) continue;
+    // Touching dots keep separate cores when the blob is eroded to its deepest
+    // 60%. A thick stroke (the bowl of ر or ژ, a hyphen, a haraka) keeps every
+    // peak on one core instead, so it is left for the centreline pass.
+    if (dots > 1) {
+      const heads = new Set(centres.map(([x, y]) => y * width + x));
+      const core = new Set(pixels.filter(at => field[at] > deep * 0.6));
+      let merged = false;
+      while (core.size && !merged) {
+        const start = core.values().next().value;
+        core.delete(start);
+        const stack = [start];
+        let found = heads.has(start) ? 1 : 0;
+        while (stack.length) {
+          const at = stack.pop();
+          const x = at % width;
+          const y = (at - x) / width;
+          for (const [dx, dy] of NEIGHBOURS) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+            const next = ny * width + nx;
+            if (!core.delete(next)) continue;
+            if (heads.has(next)) found++;
+            stack.push(next);
+          }
+        }
+        if (found > 1) merged = true;
+      }
+      if (merged) continue;
+    }
     blobs.push({ pixels, centres: centres.map(([x, y]) => [x, y]) });
   }
   return blobs;

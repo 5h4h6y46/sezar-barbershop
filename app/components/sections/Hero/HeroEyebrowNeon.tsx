@@ -31,7 +31,9 @@ const NEON_FONTS: Record<
 };
 
 const NEON_COLOR = "#ffd08a";
-const FALLBACK_FONT = "Tahoma, Arial, sans-serif";
+// Same idea as NeonSign: the display face comes first, then the site's text
+// face for any glyph the display face does not carry.
+const FALLBACK_FONT = '"Vazirmatn", Tahoma, Arial, sans-serif';
 
 export function HeroEyebrowNeon({
   language,
@@ -62,11 +64,12 @@ export function HeroEyebrowNeon({
   const font = NEON_FONTS[language];
   // `inView` only flips to true in the browser, so reading the resolved CSS
   // variable here is safe during SSR and picks up next/font's family name.
-  const activeFont = inView
+  const primaryFont = inView
     ? getComputedStyle(document.documentElement)
         .getPropertyValue(font.variable)
-        .trim() || FALLBACK_FONT
-    : null;
+        .trim()
+    : "";
+  const activeFont = primaryFont ? `${primaryFont}, ${FALLBACK_FONT}` : null;
 
   return (
     <div

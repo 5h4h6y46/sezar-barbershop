@@ -32,6 +32,7 @@ import { StaggerGroup } from "../motion/Stagger";
 import { useLanguage, type Language } from "../providers/LanguageProvider";
 import { useDocumentMetadata } from "../providers/useDocumentMetadata";
 import { HomeBackground } from "../sections/HomeBackground/HomeBackground";
+import { NeonSign } from "../ui/NeonText/NeonSign";
 import { GalleryGrid } from "./GalleryGrid";
 
 const CONTAINER =
@@ -302,11 +303,13 @@ function Toc({
 function GalleryBlock({
   images,
   t,
+  language,
   className = "",
   initialCount = 12,
 }: {
   images: GalleryImage[];
   t: UiCopy;
+  language: Language;
   className?: string;
   initialCount?: number;
 }) {
@@ -316,10 +319,10 @@ function GalleryBlock({
     <section aria-label={t.page.gallery} className={className}>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="mb-2 flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-[#d3b789]">
+          <div className="mb-2 flex items-center gap-2">
             <span aria-hidden="true" className="h-[2px] w-7 bg-[#c8101e]" />
-            {t.page.gallery}
-          </p>
+            <NeonSign language={language} text={t.page.gallery} tone="gold" />
+          </div>
           <h2 className="m-0 text-[clamp(22px,2.4vw,32px)] font-extrabold leading-[1.6] text-white">
             {images.length} {t.page.images}
           </h2>
@@ -424,16 +427,16 @@ function PageHero({
           </span>
         </motion.nav>
 
-        <motion.p
-          className="mb-4 flex items-center gap-3 text-[11px] font-bold tracking-[0.14em] text-[#dfc08c]"
+        <motion.div
+          className="mb-4 flex items-center gap-3"
           variants={heroItem}
         >
           <span
             aria-hidden="true"
             className="h-[2px] w-8 shrink-0 bg-gradient-to-l from-[#ff4b55] to-[#c8101e]"
           />
-          {kindLabel}
-        </motion.p>
+          <NeonSign language={language} text={kindLabel} tone="gold" />
+        </motion.div>
 
         <motion.h1
           className="m-0 max-w-5xl font-titr-zebr text-[clamp(29px,4.2vw,56px)] leading-[1.5] text-[#f7f3ed] [text-shadow:0_14px_36px_rgba(0,0,0,0.45)]"
@@ -561,7 +564,12 @@ function StandardBody({
   return (
     <div className={`${CONTAINER} py-12 lg:py-16`}>
       {isGallery && page.images.length > 0 && (
-        <GalleryBlock className="mb-14" images={page.images} t={t} />
+        <GalleryBlock
+          className="mb-14"
+          images={page.images}
+          language={language}
+          t={t}
+        />
       )}
 
       <div
@@ -622,13 +630,26 @@ function StandardBody({
       </div>
 
       {!isGallery && page.images.length > 0 && (
-        <GalleryBlock className="mt-14" images={page.images} t={t} />
+        <GalleryBlock
+          className="mt-14"
+          images={page.images}
+          language={language}
+          t={t}
+        />
       )}
     </div>
   );
 }
 
-function ProfileBody({ page, t }: { page: SitePageData; t: UiCopy }) {
+function ProfileBody({
+  page,
+  t,
+  language,
+}: {
+  page: SitePageData;
+  t: UiCopy;
+  language: Language;
+}) {
   const { allBlocks, leadParas, facts, tail } = useMemo(() => {
     const { intro, sections } = buildStructure(page.blocks);
     const blocks: RenderBlock[] = [
@@ -741,13 +762,26 @@ function ProfileBody({ page, t }: { page: SitePageData; t: UiCopy }) {
       )}
 
       {gallery.length > 0 && (
-        <GalleryBlock className="mt-14" images={gallery} t={t} />
+        <GalleryBlock
+          className="mt-14"
+          images={gallery}
+          language={language}
+          t={t}
+        />
       )}
     </div>
   );
 }
 
-function ProductsBody({ page, t }: { page: SitePageData; t: UiCopy }) {
+function ProductsBody({
+  page,
+  t,
+  language,
+}: {
+  page: SitePageData;
+  t: UiCopy;
+  language: Language;
+}) {
   const { intro, sections } = useMemo(
     () => buildStructure(page.blocks),
     [page.blocks],
@@ -774,10 +808,14 @@ function ProductsBody({ page, t }: { page: SitePageData; t: UiCopy }) {
 
       <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="mb-2 flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-[#d3b789]">
+          <div className="mb-2 flex items-center gap-2">
             <span aria-hidden="true" className="h-[2px] w-7 bg-[#c8101e]" />
-            {t.page.productsTitle}
-          </p>
+            <NeonSign
+              language={language}
+              text={t.page.productsTitle}
+              tone="gold"
+            />
+          </div>
           <h2 className="m-0 text-[clamp(22px,2.4vw,32px)] font-extrabold text-white">
             {t.page.kind.products}
           </h2>
@@ -859,7 +897,13 @@ function ProductsBody({ page, t }: { page: SitePageData; t: UiCopy }) {
       )}
 
       {restImages.length > 0 && (
-        <GalleryBlock className="mt-14" images={restImages} t={t} initialCount={6} />
+        <GalleryBlock
+          className="mt-14"
+          images={restImages}
+          language={language}
+          t={t}
+          initialCount={6}
+        />
       )}
     </div>
   );
@@ -1262,7 +1306,7 @@ function RelatedCard({
   );
 }
 
-function CtaBand({ t }: { t: UiCopy }) {
+function CtaBand({ t, language }: { t: UiCopy; language: Language }) {
   return (
     <section className={`${CONTAINER} pb-16 pt-4 lg:pb-20`}>
       <Reveal className="relative overflow-hidden border border-[#c8101e]/35 bg-[radial-gradient(ellipse_at_top_right,rgba(200,16,30,0.32),transparent_60%),linear-gradient(135deg,#160b0a,#0b0a09)] p-7 sm:p-10 lg:p-14">
@@ -1291,10 +1335,14 @@ function CtaBand({ t }: { t: UiCopy }) {
             aria-hidden="true"
             className="absolute -left-10 -top-16 h-56 w-56 rounded-full bg-[#c8101e]/15 blur-3xl"
           />
-          <p className="mb-3 flex items-center gap-3 text-[11px] font-bold tracking-[0.16em] text-[#dfc08c]">
+          <div className="mb-3 flex items-center gap-3">
             <span aria-hidden="true" className="h-[2px] w-8 bg-[#c8101e]" />
-            {t.page.ctaEyebrow}
-          </p>
+            <NeonSign
+              language={language}
+              text={t.page.ctaEyebrow}
+              tone="red"
+            />
+          </div>
           <h2 className="m-0 max-w-2xl font-titr-zebr text-[clamp(26px,3.2vw,42px)] leading-[1.55] text-[#f7f3ed]">
             {t.page.ctaTitle}
           </h2>
@@ -1437,10 +1485,10 @@ export function PageRenderer({
       body = <BookingBody page={localizedPage} t={t} />;
       break;
     case "products":
-      body = <ProductsBody page={localizedPage} t={t} />;
+      body = <ProductsBody language={language} page={localizedPage} t={t} />;
       break;
     case "profile":
-      body = <ProfileBody page={localizedPage} t={t} />;
+      body = <ProfileBody language={language} page={localizedPage} t={t} />;
       break;
     default:
       body = <StandardBody language={language} page={localizedPage} t={t} />;
@@ -1528,7 +1576,9 @@ export function PageRenderer({
             </section>
           )}
 
-          {localizedPage.kind !== "booking" && <CtaBand t={t} />}
+          {localizedPage.kind !== "booking" && (
+            <CtaBand language={language} t={t} />
+          )}
           {localizedPage.kind === "booking" && <div className="h-16" />}
         </div>
       </div>

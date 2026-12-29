@@ -28,6 +28,10 @@ import { Reveal } from "../../motion/Reveal";
 import { StaggerGroup } from "../../motion/Stagger";
 import { useLanguage } from "../../providers/LanguageProvider";
 import { useDocumentMetadata } from "../../providers/useDocumentMetadata";
+import {
+  NeonSign,
+  type NeonSignTone,
+} from "../../ui/NeonText/NeonSign";
 
 const CONTAINER =
   "mx-auto w-[calc(100%_-_2rem)] max-w-[1240px] sm:w-[calc(100%_-_3rem)]";
@@ -37,15 +41,28 @@ const PRIMARY_BTN =
 const OUTLINE_BTN =
   "inline-flex min-h-[46px] items-center justify-center gap-2 border border-white/20 bg-white/[0.03] px-5 text-[12.5px] font-bold text-white/85 transition-colors hover:border-white/60 hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfc08c] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808]";
 
-function Eyebrow({ children }: { children: React.ReactNode }) {
+/**
+ * Section eyebrow: a live neon sign beside the red accent bar. Every home
+ * section label shares the gold look; the booking call-out swaps to red to
+ * match its brand-red panel.
+ */
+function Eyebrow({
+  children,
+  tone = "gold",
+}: {
+  children: string;
+  tone?: NeonSignTone;
+}) {
+  const { language } = useLanguage();
+
   return (
-    <p className="mb-3 flex items-center gap-3 text-[11px] font-bold tracking-[0.14em] text-[#dfc08c]">
+    <div className="mb-2 flex items-center gap-3">
       <span
         aria-hidden="true"
         className="h-[2px] w-8 shrink-0 bg-gradient-to-l from-[#ff4b55] to-[#c8101e]"
       />
-      {children}
-    </p>
+      <NeonSign language={language} text={children} tone={tone} />
+    </div>
   );
 }
 
@@ -513,7 +530,7 @@ export function HomeSections({
             <div className="relative grid items-center gap-8 lg:grid-cols-[1.3fr_1fr]">
               <StaggerGroup amount={0.2}>
                 <motion.div variants={staggerItem}>
-                  <Eyebrow>{home.bookingEyebrow}</Eyebrow>
+                  <Eyebrow tone="red">{home.bookingEyebrow}</Eyebrow>
                 </motion.div>
                 <motion.h2
                   className="m-0 max-w-2xl font-titr-zebr text-[clamp(28px,3.6vw,46px)] leading-[1.5] text-[#f7f3ed]"

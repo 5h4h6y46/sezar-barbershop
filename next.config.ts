@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
   output: "export",
   // No Next.js image optimizer is available on GitHub Pages.
   images: { unoptimized: true },
+  allowedDevOrigins: ['10.69.47.109'],
   // Emit `route/index.html` and link `/route/` so clean URLs work on static
   // hosts without relying on extensionless-file fallbacks.
   trailingSlash: true,
