@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { EASE_OUT, heroContainer, heroItem } from "@/lib/animations";
 import { withBasePath } from "@/lib/site-paths";
 import { HeaderPortraitLine } from "../../layout/Header/SiteHeader";
+import { HeroEyebrowNeon } from "./HeroEyebrowNeon";
 import { useHeroContent } from "./Hero-shared";
 import styles from "./Hero-responsive.module.css";
 
@@ -68,20 +69,16 @@ export function DesktopHeroLayout({
             }`}
             variants={heroContainer}
           >
-            <motion.p
-              className={`mb-[clamp(10px,1.6vh,15px)] flex items-center gap-[clamp(10px,0.9vw,14px)] text-[clamp(10px,min(0.85vw,1.5vh),13px)] text-[#dfc08c] ${font("eyebrow")} ${
-                isEnglish
-                  ? "uppercase tracking-[0.2em]"
-                  : "tracking-[0.08em]"
-              }`}
+            <motion.div
+              className="mb-[clamp(10px,1.6vh,15px)] flex items-center gap-[clamp(10px,0.9vw,14px)]"
               variants={heroItem}
             >
               <span
                 aria-hidden="true"
                 className="h-[2px] w-[clamp(24px,2.6vw,36px)] shrink-0 bg-[linear-gradient(90deg,#c8101e_0%,#ff4b55_100%)]"
               />
-              {copy.eyebrow}
-            </motion.p>
+              <HeroEyebrowNeon language={language} text={copy.eyebrow} />
+            </motion.div>
 
             <motion.h1
               className={`m-0 text-[#f7f3ed] [text-shadow:0_14px_38px_rgba(0,0,0,0.4)] ${font("headline")} ${

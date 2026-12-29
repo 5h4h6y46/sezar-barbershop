@@ -24,6 +24,14 @@
   }
 }
 
+/* Neon eyebrow sign: keep the no-WebGL fallback inside its compact box. */
+.heroNeon :global(.neon-text__plain) {
+  font-size: clamp(15px, min(1.55vw, 2.35vh), 24px);
+  line-height: 1;
+  text-shadow: 0 0 0.45em currentColor;
+  white-space: nowrap;
+}
+
 /* ---------------------------------------------------------------------------
  * Portrait tablets (mobile version): 600px and wider, 760px and taller, taller
  * than wide. The phone poster keeps its structure but every piece scales up
