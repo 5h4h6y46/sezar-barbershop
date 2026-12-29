@@ -19,10 +19,10 @@ const againstMyself = localFont({
 
 const amiri = localFont({
   src: [
-    { path: "./fonts/Amiri-Regular.ttf", weight: "400", style: "normal" },
-    { path: "./fonts/Amiri-Bold.ttf", weight: "700", style: "normal" },
-    { path: "./fonts/Amiri-Italic.ttf", weight: "400", style: "italic" },
-    { path: "./fonts/Amiri-BoldItalic.ttf", weight: "700", style: "italic" },
+    { path: "./fonts/Amiri-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Amiri-Bold.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/Amiri-Italic.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/Amiri-BoldItalic.woff2", weight: "700", style: "italic" },
   ],
   variable: "--font-amiri",
   display: "swap",
@@ -123,7 +123,7 @@ const eater = localFont({
 });
 
 const edoSz = localFont({
-  src: "./fonts/EdoSZ.ttf",
+  src: "./fonts/EdoSZ.woff2",
   weight: "400",
   variable: "--font-edo-sz",
   display: "swap",
@@ -177,7 +177,7 @@ const hoaxVandal = localFont({
 });
 
 const hvdPeace = localFont({
-  src: "./fonts/HVDPeace.ttf",
+  src: "./fonts/HVDPeace.woff2",
   weight: "400",
   variable: "--font-hvd-peace",
   display: "swap",
@@ -204,7 +204,7 @@ const johnnyCyanide = localFont({
 });
 
 const lalezar = localFont({
-  src: "./fonts/Lalezar-Regular.ttf",
+  src: "./fonts/Lalezar-Regular.woff2",
   weight: "400",
   variable: "--font-lalezar",
   display: "swap",
@@ -269,7 +269,7 @@ const oi = localFont({
 });
 
 const permanentMarker = localFont({
-  src: "./fonts/PermanentMarker-Regular.ttf",
+  src: "./fonts/PermanentMarker-Regular.woff2",
   weight: "400",
   variable: "--font-permanent-marker",
   display: "swap",

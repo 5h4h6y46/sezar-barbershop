@@ -7,6 +7,7 @@
     "build": "next build",
     "postbuild": "node scripts/normalize-export-segments.mjs && node scripts/generate-legacy-redirects.mjs",
     "preview": "node scripts/preview-out.mjs",
+    "optimize:hero": "node scripts/optimize-hero.mjs",
     "lint": "eslint"
   },
   "dependencies": {

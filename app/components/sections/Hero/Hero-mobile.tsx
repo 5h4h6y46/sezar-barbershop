@@ -2,6 +2,11 @@
 
 import { withBasePath } from "@/lib/site-paths";
 import { HeroEyebrowNeon } from "./HeroEyebrowNeon";
+import {
+  HeroBackgroundLayers,
+  HeroPortraitLayers,
+} from "./HeroProgressiveImage";
+import { HERO_BACKGROUND, HERO_PORTRAIT } from "./hero-image-data";
 import { useHeroContent } from "./Hero-shared";
 import styles from "./Hero-responsive.module.css";
 
@@ -40,9 +45,10 @@ export function HeroMobile() {
       data-lang={language}
       id="home-mobile"
       style={{
-        backgroundImage: `url("${withBasePath("/assets/hero/hero-background.webp")}")`,
+        backgroundImage: `url("${HERO_BACKGROUND.lqip}")`,
       }}
     >
+      <HeroBackgroundLayers className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover object-right" />
       {/* Red grunge texture behind the copy */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -56,20 +62,25 @@ export function HeroMobile() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(5,5,5,0.72)_0%,rgba(5,5,5,0.5)_16%,rgba(5,5,5,0.2)_30%,transparent_44%),linear-gradient(90deg,rgba(5,5,5,0.93)_0%,rgba(5,5,5,0.8)_34%,rgba(5,5,5,0.34)_58%,rgba(5,5,5,0.1)_76%,rgba(5,5,5,0.34)_100%)]"
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/4 -right-24 -z-10 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(200,16,30,0.26)_0%,transparent_68%)] blur-2xl"
-      />
 
-      {/* Portrait: bottom-right, filling the right side behind the copy. */}
-      <div className="pointer-events-none absolute right-0 bottom-0 z-0 w-[var(--hero-portrait)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className="hero-portrait-in block h-auto w-full [filter:drop-shadow(-18px_0_30px_rgba(0,0,0,0.5))]"
-          decoding="async"
-          fetchPriority="high"
-          src={withBasePath("/assets/hero/hero-portrait.webp")}
+      {/* Portrait: bottom-right, filling the right side behind the copy.
+          Just the cut-out photo - no glow or shadow around it. The wrapper
+          keeps its 577:630 box and inline LQIP background for the first paint;
+          the boot script clears that background once the real portrait has
+          loaded so no blurred halo is left behind. */}
+      <div
+        className="pointer-events-none absolute right-0 bottom-0 z-0 aspect-[577/630] w-[var(--hero-portrait)]"
+        data-hero-portrait
+        suppressHydrationWarning
+        style={{
+          backgroundImage: `url("${HERO_PORTRAIT.lqip}")`,
+          backgroundRepeat: "no-repeat",
+          backgroundSize: "100% 100%",
+        }}
+      >
+        <HeroPortraitLayers
           alt={copy.portraitAlt}
+          className="absolute inset-0 h-full w-full object-contain"
         />
       </div>
 
@@ -80,7 +91,7 @@ export function HeroMobile() {
         {/* Top block: eyebrow, stacked headline, brush. */}
         <div>
           <div
-            className={`hero-rise mb-[clamp(8px,1.4svh,12px)] flex items-center gap-2 [@media(max-height:700px)]:mb-1.5 ${
+            className={`mb-[clamp(8px,1.4svh,12px)] flex items-center gap-2 [@media(max-height:700px)]:mb-1.5 ${
               isEnglish ? "" : "flex-row-reverse"
             } ${styles.tpEyebrow}`}
           >
@@ -96,7 +107,7 @@ export function HeroMobile() {
           </div>
 
           <h1
-            className={`hero-rise hero-delay-1 m-0 text-left text-[#f7f3ed] [text-shadow:0_10px_28px_rgba(0,0,0,0.6)] ${font("headline")} ${
+            className={`m-0 text-left text-[#f7f3ed] [text-shadow:0_10px_28px_rgba(0,0,0,0.6)] ${font("headline")} ${
               isEnglish
                 ? "text-[clamp(29px,9vw,40px)] leading-[1.08] tracking-[-0.02em]"
                 : language === "ar"
@@ -114,7 +125,7 @@ export function HeroMobile() {
           <img
             alt=""
             aria-hidden="true"
-            className={`hero-rise hero-delay-2 mt-[clamp(8px,1.6svh,12px)] mb-0 mr-auto block h-auto w-[clamp(104px,32vw,170px)] opacity-95 [@media(max-height:599px)_and_(min-width:480px)]:mt-2 [@media(max-height:599px)_and_(min-width:480px)]:w-[clamp(90px,16vw,130px)] [@media(max-height:700px)]:mt-1.5 ${styles.tpBrush}`}
+            className={`mt-[clamp(8px,1.6svh,12px)] mb-0 mr-auto block h-auto w-[clamp(104px,32vw,170px)] opacity-95 [@media(max-height:599px)_and_(min-width:480px)]:mt-2 [@media(max-height:599px)_and_(min-width:480px)]:w-[clamp(90px,16vw,130px)] [@media(max-height:700px)]:mt-1.5 ${styles.tpBrush}`}
             src={withBasePath("/assets/design/red-brush.svg")}
           />
         </div>
@@ -123,7 +134,7 @@ export function HeroMobile() {
             the free strip left of the portrait and nudged up on tall screens
             so it stays beside the temple instead of the ear. */}
         <p
-          className={`hero-rise hero-delay-2 mt-0 mb-0 [@media(min-height:680px)]:mb-[clamp(32px,10svh,72px)] text-left leading-[1.5] text-[#e2dcd2] [text-shadow:0_4px_18px_rgba(0,0,0,0.85)] ${
+          className={`mt-0 mb-0 [@media(min-height:680px)]:mb-[clamp(32px,10svh,72px)] text-left leading-[1.5] text-[#e2dcd2] [text-shadow:0_4px_18px_rgba(0,0,0,0.85)] ${
             isEnglish
               ? "text-[clamp(12px,3.1vw,15px)]"
               : "text-[clamp(13px,3.6vw,16px)]"
@@ -154,7 +165,7 @@ export function HeroMobile() {
         </div> */}
 
         {/* Stats: anchored at the bottom-left, just above the contact bar. */}
-        <div className={`hero-rise hero-delay-4 flex items-center gap-1 min-[400px]:gap-1.5 min-[480px]:gap-2 [@media(max-height:599px)_and_(min-width:480px)]:mt-auto ${isEnglish ? "" : "flex-row-reverse"} ${styles.tpStats}`}>
+        <div className={`flex items-center gap-1 min-[400px]:gap-1.5 min-[480px]:gap-2 [@media(max-height:599px)_and_(min-width:480px)]:mt-auto ${isEnglish ? "" : "flex-row-reverse"} ${styles.tpStats}`}>
           <span
             className={`text-[clamp(26px,8.2vw,40px)] leading-none text-[#e01625] [text-shadow:0_6px_20px_rgba(200,16,30,0.4)] [@media(max-height:599px)_and_(min-width:480px)]:text-[clamp(24px,3vw,32px)] ${font("statNumber")} ${styles.tpStatNumber}`}
           >

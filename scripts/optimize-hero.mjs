@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+/**
+ * Builds the hero's progressive image tiers and inline blur-up placeholders.
+ *
+ * Loading strategy (see app/components/sections/Hero/HeroProgressiveImage.tsx):
+ *   1. An inline LQIP data URI (well under 1 KB) paints on the very first frame.
+ *   2. The small "mid" tier (tiers[0]) is streamed straight from the SSR HTML.
+ *   3. Once that has loaded and the main thread is idle, a crisp tier is
+ *      fetched and cross-faded in (skipped on data-saver / 2G connections).
+ *
+ * Masters (full resolution; only the untouched portrait master is published):
+ *   scripts/hero-source/hero-background.webp   1672x941  (re-encoded into 3 tiers)
+ *   scripts/hero-source/hero-portrait.webp     577x630 (alpha, published as-is)
+ *
+ * Outputs:
+ *   public/assets/hero/hero-background-{800,1200,1672}.webp
+ *   public/assets/hero/hero-portrait-240.webp   (mid tier, streamed from SSR HTML)
+ *   public/assets/hero/hero-portrait.webp       (ultimate tier, byte-identical to master)
+ *   app/components/sections/Hero/hero-image-data.ts
+ *
+ * Run: npm run optimize:hero
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// `sharp` ships with Next.js; resolve it from the project's node_modules.
+const sharp = createRequire(path.join(root, "package.json"))("sharp");
+
+const sourceDir = path.join(root, "scripts/hero-source");
+const heroDir = path.join(root, "public/assets/hero");
+const dataFile = path.join(root, "app/components/sections/Hero/hero-image-data.ts");
+
+/**
+ * Two-pass encode: downscale + lossy WebP first, then re-encode at a slightly
+ * higher quality. The second pass compresses the already-smoothed pixels much
+ * better, producing a smaller file than a single pass at the same quality.
+ */
+async function writeTier(source, outName, width, firstQuality, finalQuality, alpha) {
+  const first = await sharp(source)
+    .resize({ width, withoutEnlargement: true })
+    .webp({
+      quality: firstQuality,
+      effort: 6,
+      alphaQuality: alpha ? 80 : 100,
+      smartSubsample: true,
+    })
+    .toBuffer();
+  const final = await sharp(first)
+    .webp({
+      quality: finalQuality,
+      effort: 6,
+      alphaQuality: alpha ? 75 : 100,
+    })
+    .toBuffer();
+  fs.writeFileSync(path.join(heroDir, outName), final);
+  const meta = await sharp(final).metadata();
+  console.log(
+    `${outName}: ${meta.width}x${meta.height}, ${(final.length / 1024).toFixed(1)} KB (q${firstQuality} -> q${finalQuality})`,
+  );
+  return {
+    width: meta.width,
+    height: meta.height,
+    src: `/assets/hero/${outName}`,
+    bytes: final.length,
+  };
+}
+
+async function makeLqip(source, width, blur, keepAlpha) {
+  let pipeline = sharp(source).resize({ width });
+  if (!keepAlpha) pipeline = pipeline.flatten({ background: "#080808" });
+  const buf = await pipeline
+    .blur(blur)
+    .webp({ quality: 40, effort: 6, alphaQuality: 40 })
+    .toBuffer();
+  console.log(`LQIP ${width}px: ${buf.length} B`);
+  return `data:image/webp;base64,${buf.toString("base64")}`;
+}
+
+const backgroundSource = fs.readFileSync(path.join(sourceDir, "hero-background.webp"));
+const portraitSource = fs.readFileSync(path.join(sourceDir, "hero-portrait.webp"));
+const backgroundMeta = await sharp(backgroundSource).metadata();
+const portraitMeta = await sharp(portraitSource).metadata();
+
+fs.mkdirSync(heroDir, { recursive: true });
+
+// ---- Background: 16:9 barbershop interior behind the whole hero -----------
+const bgLqip = await makeLqip(backgroundSource, 32, 0.8, false);
+const bgTiers = [];
+bgTiers.push(await writeTier(backgroundSource, "hero-background-800.webp", 800, 60, 72, false));
+bgTiers.push(await writeTier(backgroundSource, "hero-background-1200.webp", 1200, 60, 72, false));
+bgTiers.push(await writeTier(backgroundSource, "hero-background-1672.webp", 1672, 55, 70, false));
+
+// ---- Portrait: cut-out barber/look portrait with transparency -------------
+// The tiny 240w mid tier paints immediately from the SSR HTML. The ultimate
+// tier is the untouched original master published as `hero-portrait.webp`, so
+// the final upgrade keeps full source quality (no generational re-encoding).
+const ptLqip = await makeLqip(portraitSource, 32, 0.8, true);
+const ptTiers = [];
+ptTiers.push(await writeTier(portraitSource, "hero-portrait-240.webp", 240, 60, 72, true));
+const ptMasterName = "hero-portrait.webp";
+fs.writeFileSync(path.join(heroDir, ptMasterName), portraitSource);
+console.log(
+  `${ptMasterName}: ${portraitMeta.width}x${portraitMeta.height}, ${(portraitSource.length / 1024).toFixed(1)} KB (original master, untouched)`,
+);
+ptTiers.push({
+  width: portraitMeta.width,
+  height: portraitMeta.height,
+  src: `/assets/hero/${ptMasterName}`,
+  bytes: portraitSource.length,
+});
+
+const ts = `// AUTO-GENERATED by scripts/optimize-hero.mjs. Do not edit by hand.
+// Run \`npm run optimize:hero\` after replacing a master in scripts/hero-source/.
+
+export type HeroImageTier = {
+  /** Intrinsic width of this tier in pixels. */
+  readonly width: number;
+  readonly height: number;
+  /** Public URL, without the deploy base path. */
+  readonly src: string;
+};
+
+export type HeroImageSpec = {
+  /** Tiny inline blur-up placeholder shown before any network image arrives. */
+  readonly lqip: string;
+  /** Full-resolution dimensions of the master artwork. */
+  readonly width: number;
+  readonly height: number;
+  /** Progressive tiers, smallest first. \`tiers[0]\` is the SSR "mid" image. */
+  readonly tiers: readonly HeroImageTier[];
+};
+
+/** Dark barbershop interior (neon crown + barber pole) behind the hero. */
+export const HERO_BACKGROUND: HeroImageSpec = {
+  lqip: "${bgLqip}",
+  width: ${backgroundMeta.width},
+  height: ${backgroundMeta.height},
+  tiers: [
+${bgTiers.map((t) => `    { width: ${t.width}, height: ${t.height}, src: "${t.src}" },`).join("\n")}
+  ],
+};
+
+/** Cut-out portrait on the right of the hero (transparent background). */
+export const HERO_PORTRAIT: HeroImageSpec = {
+  lqip: "${ptLqip}",
+  width: ${portraitMeta.width},
+  height: ${portraitMeta.height},
+  tiers: [
+${ptTiers.map((t) => `    { width: ${t.width}, height: ${t.height}, src: "${t.src}" },`).join("\n")}
+  ],
+};
+`;
+
+fs.writeFileSync(dataFile, ts, "utf8");
+const total = (arr) => arr.reduce((sum, t) => sum + t.bytes, 0);
+console.log(`\nbackground tiers: ${(total(bgTiers) / 1024).toFixed(1)} KB total -> ${bgTiers.map((t) => `${t.width}w ${(t.bytes / 1024).toFixed(1)}KB`).join(", ")}`);
+console.log(`portrait tiers:   ${(total(ptTiers) / 1024).toFixed(1)} KB total -> ${ptTiers.map((t) => `${t.width}w ${(t.bytes / 1024).toFixed(1)}KB`).join(", ")}`);
+console.log(`wrote ${path.relative(root, dataFile)}`);

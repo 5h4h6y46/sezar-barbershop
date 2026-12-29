@@ -277,30 +277,6 @@ body {
 }
 
 /* Hero motion */
-.hero-rise {
-  animation: hero-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.hero-delay-1 {
-  animation-delay: 90ms;
-}
-
-.hero-delay-2 {
-  animation-delay: 180ms;
-}
-
-.hero-delay-3 {
-  animation-delay: 270ms;
-}
-
-.hero-delay-4 {
-  animation-delay: 360ms;
-}
-
-.hero-portrait-in {
-  animation: hero-portrait-in 1.15s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
-}
-
 .hero-seal-spin {
   transform-box: view-box;
   transform-origin: 60px 60px;
@@ -338,30 +314,6 @@ body {
     100% 100%,
     0 100%
   );
-}
-
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes hero-portrait-in {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.985);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 
 @keyframes hero-spin {

@@ -24,10 +24,14 @@ const vazirmatn = Vazirmatn({
   display: "swap",
 });
 
+// Hero typography uses display faces; Cairo and Anton are not needed for the
+// first paint of the default (Farsi) site, so keep them out of the render
+// critical path. They still load on demand from CSS when used.
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
   variable: "--font-cairo",
   display: "swap",
+  preload: false,
 });
 
 const anton = Anton({
@@ -35,10 +39,11 @@ const anton = Anton({
   subsets: ["latin"],
   variable: "--font-anton",
   display: "swap",
+  preload: false,
 });
 
 const titrStencil = localFont({
-  src: "./fonts/TitrStencil.ttf",
+  src: "./fonts/TitrStencil.woff2",
   weight: "400",
   variable: "--font-titr-stencil",
   display: "swap",
@@ -46,7 +51,7 @@ const titrStencil = localFont({
 });
 
 const titrZebr = localFont({
-  src: "./fonts/TitrZebr.ttf",
+  src: "./fonts/TitrZebr.woff2",
   weight: "700",
   variable: "--font-titr-zebr",
   display: "swap",
