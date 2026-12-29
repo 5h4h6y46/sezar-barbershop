@@ -40,7 +40,7 @@ export function HeroMobile() {
       data-lang={language}
       id="home-mobile"
       style={{
-        backgroundImage: `url("${withBasePath("/assets/hero-bg-1.png")}")`,
+        backgroundImage: `url("${withBasePath("/assets/hero-bg-1.webp")}")`,
       }}
     >
       {/* Red grunge texture behind the copy */}
@@ -49,7 +49,7 @@ export function HeroMobile() {
         aria-hidden="true"
         alt=""
         className="pointer-events-none absolute -top-8 left-1/2 -z-10 h-auto w-[140%] max-w-none -translate-x-1/2 object-cover opacity-30 mix-blend-color"
-        src={withBasePath("/assets/design/sezar/lkkl.png")}
+        src={withBasePath("/assets/design/sezar/lkkl.webp")}
       />
       {/* Shade: dark behind the top copy and left side, open over the right. */}
       <div

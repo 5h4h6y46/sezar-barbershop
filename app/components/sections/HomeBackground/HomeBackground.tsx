@@ -28,266 +28,266 @@ type Asset = {
 
 const ASSETS: readonly Asset[] = [
   {
-    file: "qwweqe.png",
+    file: "qwweqe.webp",
     ratio: 246 / 317,
     alt: "طرح صندلی آرایشگری کلاسیک برای پس‌زمینه آرایشگاه سزار",
   },
   {
-    file: "sdsf.png",
+    file: "sdsf.webp",
     ratio: 144 / 202,
     alt: "طرح قیچی آرایشگری باز برای پس‌زمینه آرایشگاه سزار",
   },
   {
-    file: "anat skull 2.png",
+    file: "anat skull 2.webp",
     ratio: 1421 / 1440,
     alt: "طرح جمجمه آناتومیک تزئینی برای پس‌زمینه آرایشگاه مردانه سزار",
   },
   {
-    file: "sdfsdf.png",
+    file: "sdfsdf.webp",
     ratio: 57 / 173,
     alt: "طرح میله آرایشگاه کلاسیک برای پس‌زمینه آرایشگاه مردانه سزار",
   },
   {
-    file: "anat skull 3.png",
+    file: "anat skull 3.webp",
     ratio: 1052 / 1500,
     alt: "طرح جمجمه آناتومیک با جزئیات برای پس‌زمینه سایت آرایشگاه سزار",
   },
   {
-    file: "anat skull.png",
+    file: "anat skull.webp",
     ratio: 1214 / 1294,
     alt: "طرح جمجمه آناتومیک هنری برای پس‌زمینه آرایشگاه سزار",
   },
   {
-    file: "$.png",
+    file: "$.webp",
     ratio: 1,
     alt: "طرح نماد دلار برای پس‌زمینه خدمات حرفه‌ای آرایشگاه سزار",
   },
   {
-    file: "asd.png",
+    file: "asd.webp",
     ratio: 1,
     alt: "طرح نماد دلار برای پس‌زمینه خدمات حرفه‌ای آرایشگاه سزار",
   },
   {
-    file: "Circle.png",
+    file: "Circle.webp",
     ratio: 1,
     alt: "طرح حلقه قلم‌موی گرافیکی برای پس‌زمینه آرایشگاه سزار",
   },
   {
-    file: "Cirlce.png",
+    file: "Cirlce.webp",
     ratio: 1,
     alt: "طرح حلقه خطی تزئینی برای پس‌زمینه آرایشگاه مردانه سزار",
   },
   {
-    file: "fdgdfg.png",
+    file: "fdgdfg.webp",
     ratio: 299 / 365,
     alt: "طرح تاج سلطنتی قرمز برای پس‌زمینه آرایشگاه سزار",
   },
   {
-    file: "Horns.png",
+    file: "Horns.webp",
     ratio: 1,
     alt: "طرح شاخ‌های گرافیکی برای پس‌زمینه آرایشگاه مردانه سزار",
   },
   {
-    file: "icons smiley.png",
+    file: "icons smiley.webp",
     ratio: 1,
     alt: "طرح ایموجی لبخند برای پس‌زمینه آرایشگاه سزار",
   },
   {
-    file: "jhhhhh.png",
+    file: "jhhhhh.webp",
     ratio: 122 / 118,
     alt: "طرح ضربدر قلم‌مویی برای پس‌زمینه گرافیکی آرایشگاه سزار",
   },
   {
-    file: "jj.png",
+    file: "jj.webp",
     ratio: 223 / 251,
     alt: "طرح تاج سلطنتی برای پس‌زمینه خدمات ویژه آرایشگاه سزار",
   },
   {
-    file: "kjh.png",
+    file: "kjh.webp",
     ratio: 105 / 145,
     alt: "طرح ضربدر گرافیکی برای پس‌زمینه آرایشگاه مردانه سزار",
   },
   {
-    file: "logo.png",
+    file: "logo.webp",
     ratio: 87 / 334,
     alt: "طرح میله آرایشگاه تزئینی برای پس‌زمینه آرایشگاه سزار",
   },
   
   {
-    file: "qwee.png",
+    file: "qwee.webp",
     ratio: 64 / 344,
     alt: "طرح تیغ خط‌انداز برای پس‌زمینه آرایشگاه سزار",
   },
   
   {
-    file: "qwweqe.png",
+    file: "qwweqe.webp",
     ratio: 246 / 317,
     alt: "طرح صندلی آرایشگری کلاسیک برای پس‌زمینه آرایشگاه سزار",
   },
   {
-    file: "logo.png",
+    file: "logo.webp",
     ratio: 87 / 334,
     alt: "طرح میله آرایشگاه تزئینی برای پس‌زمینه آرایشگاه سزار",
   },
   {
-    file: "outline.png",
+    file: "outline.webp",
     ratio: 1355 / 1110,
     alt: "طرح رادیو کاست گرافیکی برای پس‌زمینه آرایشگاه مردانه سزار",
   },
   {
-    file: "X.png",
+    file: "X.webp",
     ratio: 1,
     alt: "طرح علامت ضربدر برای پس‌زمینه گرافیکی آرایشگاه سزار",
   },
   
   {
-    file: "outlines 4.png",
+    file: "outlines 4.webp",
     ratio: 1456 / 1094,
     alt: "طرح اسکناس‌های دلار برای پس‌زمینه آرایشگاه سزار",
   },
   {
-    file: "sad face.png",
+    file: "sad face.webp",
     ratio: 1,
     alt: "طرح چهره ناراحت گرافیکی برای پس‌زمینه آرایشگاه سزار",
   },
   {
-    file: "sdfsdf.png",
+    file: "sdfsdf.webp",
     ratio: 57 / 173,
     alt: "طرح میله آرایشگاه کلاسیک برای پس‌زمینه آرایشگاه مردانه سزار",
   },
   {
-    file: "hgghhg.png",
+    file: "hgghhg.webp",
     ratio: 139 / 257,
     alt: "طرح قیچی آرایشگری برای پس‌زمینه آرایشگاه سزار",
   },
 ];
 
 const ALT_EN: Record<string, string> = {
-  "anat skull 2.png":
+  "anat skull 2.webp":
     "Decorative anatomical skull design for the Sezar men's barbershop background",
-  "anat skull 3.png":
+  "anat skull 3.webp":
     "Detailed anatomical skull design for the Sezar barbershop website background",
-  "anat skull.png":
+  "anat skull.webp":
     "Artistic anatomical skull design for the Sezar barbershop background",
-  "$.png":
+  "$.webp":
     "Dollar sign design for the Sezar barbershop professional services background",
-  "asd.png":
+  "asd.webp":
     "Dollar sign design for the Sezar barbershop professional services background",
-  "asdasd.png":
+  "asdasd.webp":
     "Decorative dragon design for the Sezar men's barbershop background",
   "c1b6415e-5cf1-4682-b333-63550d61397b.png":
     "Classic straight razor design for the Sezar barbershop background",
-  "Circle.png":
+  "Circle.webp":
     "Graphic brush ring design for the Sezar barbershop background",
-  "Cirlce.png":
+  "Cirlce.webp":
     "Decorative line circle design for the Sezar men's barbershop background",
-  "fdgdfg.png": "Red royal crown design for the Sezar barbershop background",
+  "fdgdfg.webp": "Red royal crown design for the Sezar barbershop background",
   "fdsf.png": "Classic barber pole design for the Sezar website background",
   "ffgdg.png":
     "Electric hair clipper design for the Sezar men's barbershop background",
-  "hgghhg.png": "Barber scissors design for the Sezar barbershop background",
+  "hgghhg.webp": "Barber scissors design for the Sezar barbershop background",
   "hhgghg.png":
     "Drink glass design for the Sezar men's style background",
   "hjhjh.png":
     "Manual hair clipper design for the Sezar barbershop background",
-  "Horns.png":
+  "Horns.webp":
     "Graphic horns design for the Sezar men's barbershop background",
-  "icons smiley.png":
+  "icons smiley.webp":
     "Smiley emoji design for the Sezar barbershop background",
-  "jhhhhh.png":
+  "jhhhhh.webp":
     "Brushstroke cross design for the Sezar barbershop graphic background",
   "jhjhhj.png":
     "Professional hair clipper design for the Sezar barbershop background",
-  "jj.png":
+  "jj.webp":
     "Royal crown design for the Sezar barbershop special services background",
   "kgg.png":
     "Barber pole with colored stripes design for the Sezar background",
-  "kjh.png":
+  "kjh.webp":
     "Graphic cross design for the Sezar men's barbershop background",
-  "logo.png":
+  "logo.webp":
     "Decorative barber pole design for the Sezar barbershop background",
   "ksjdjf.png":
     "Classic barber pole design for the Sezar barbershop website background",
   "qew.png": "Decorative barber pole design for the Sezar barbershop background",
   "qwe.png":
     "Decorative red fabric design for the Sezar men's barbershop background",
-  "qwee.png": "Straight razor design for the Sezar barbershop background",
-  "qwweqe.png":
+  "qwee.webp": "Straight razor design for the Sezar barbershop background",
+  "qwweqe.webp":
     "Classic barber chair design for the Sezar barbershop background",
-  "outline.png":
+  "outline.webp":
     "Graphic boombox design for the Sezar men's barbershop background",
-  "outlines 4.png": "Dollar bills design for the Sezar barbershop background",
+  "outlines 4.webp": "Dollar bills design for the Sezar barbershop background",
   "rtyt.png": "Red rose flower design for the Sezar barbershop background",
-  "sad face.png":
+  "sad face.webp":
     "Graphic sad face design for the Sezar barbershop background",
   "sdfdsf.png":
     "Japanese dragon design for the Sezar barbershop art background",
-  "sdfsdf.png":
+  "sdfsdf.webp":
     "Classic barber pole design for the Sezar men's barbershop background",
-  "sdsf.png":
+  "sdsf.webp":
     "Open barber scissors design for the Sezar barbershop background",
   "Square.png":
     "Classic square frame design for the Sezar barbershop background",
   "werw3.png":
     "Black rose flower design for the Sezar men's barbershop background",
-  "X.png": "Cross mark design for the Sezar barbershop graphic background",
+  "X.webp": "Cross mark design for the Sezar barbershop graphic background",
 };
 
 const ALT_AR: Record<string, string> = {
-  "anat skull 2.png":
+  "anat skull 2.webp":
     "تصميم جمجمة تشريحية تزييني لخلفية صالون سيزار للرجال",
-  "anat skull 3.png":
+  "anat skull 3.webp":
     "تصميم جمجمة تشريحية مفصّل لخلفية موقع صالون سيزار",
-  "anat skull.png": "تصميم جمجمة تشريحية فني لخلفية صالون سيزار",
-  "$.png":
+  "anat skull.webp": "تصميم جمجمة تشريحية فني لخلفية صالون سيزار",
+  "$.webp":
     "تصميم رمز الدولار لخلفية خدمات صالون سيزار الاحترافية",
-  "asd.png":
+  "asd.webp":
     "تصميم رمز الدولار لخلفية خدمات صالون سيزار الاحترافية",
-  "asdasd.png": "تصميم تنين تزييني لخلفية صالون سيزار للرجال",
+  "asdasd.webp": "تصميم تنين تزييني لخلفية صالون سيزار للرجال",
   "c1b6415e-5cf1-4682-b333-63550d61397b.png":
     "تصميم موس حلاقة كلاسيكي لخلفية صالون سيزار",
-  "Circle.png": "تصميم حلقة فرشاة رسمية لخلفية صالون سيزار",
-  "Cirlce.png":
+  "Circle.webp": "تصميم حلقة فرشاة رسمية لخلفية صالون سيزار",
+  "Cirlce.webp":
     "تصميم حلقة خطية تزيينية لخلفية صالون سيزار للرجال",
-  "fdgdfg.png": "تصميم تاج ملكي أحمر لخلفية صالون سيزار",
+  "fdgdfg.webp": "تصميم تاج ملكي أحمر لخلفية صالون سيزار",
   "fdsf.png": "تصميم عمود صالون حلاقة كلاسيكي لخلفية موقع سيزار",
   "ffgdg.png":
     "تصميم ماكينة حلاقة كهربائية لخلفية صالون سيزار للرجال",
-  "hgghhg.png": "تصميم مقص حلاقة لخلفية صالون سيزار",
+  "hgghhg.webp": "تصميم مقص حلاقة لخلفية صالون سيزار",
   "hhgghg.png": "تصميم كوب مشروب لخلفية أناقة الرجل في سيزار",
   "hjhjh.png": "تصميم ماكينة حلاقة يدوية لخلفية صالون سيزار",
-  "Horns.png": "تصميم قرون رسمية لخلفية صالون سيزار للرجال",
-  "icons smiley.png": "تصميم رمز ابتسامة لخلفية صالون سيزار",
-  "jhhhhh.png":
+  "Horns.webp": "تصميم قرون رسمية لخلفية صالون سيزار للرجال",
+  "icons smiley.webp": "تصميم رمز ابتسامة لخلفية صالون سيزار",
+  "jhhhhh.webp":
     "تصميم علامة X بضربة فرشاة لخلفية صالون سيزار الرسمية",
   "jhjhhj.png": "تصميم ماكينة حلاقة احترافية لخلفية صالون سيزار",
-  "jj.png":
+  "jj.webp":
     "تصميم تاج ملكي لخلفية خدمات صالون سيزار المميزة",
   "kgg.png":
     "تصميم عمود صالون حلاقة بخطوط ملونة لخلفية سيزار",
-  "kjh.png": "تصميم علامة X رسمية لخلفية صالون سيزار للرجال",
-  "logo.png": "تصميم عمود صالون حلاقة تزييني لخلفية صالون سيزار",
+  "kjh.webp": "تصميم علامة X رسمية لخلفية صالون سيزار للرجال",
+  "logo.webp": "تصميم عمود صالون حلاقة تزييني لخلفية صالون سيزار",
   "ksjdjf.png":
     "تصميم عمود صالون حلاقة كلاسيكي لخلفية موقع صالون سيزار",
   "qew.png": "تصميم عمود صالون حلاقة تزييني لخلفية صالون سيزار",
   "qwe.png":
     "تصميم قماش أحمر تزييني لخلفية صالون سيزار للرجال",
-  "qwee.png": "تصميم موس حلاقة لخلفية صالون سيزار",
-  "qwweqe.png": "تصميم كرسي حلاقة كلاسيكي لخلفية صالون سيزار",
-  "outline.png":
+  "qwee.webp": "تصميم موس حلاقة لخلفية صالون سيزار",
+  "qwweqe.webp": "تصميم كرسي حلاقة كلاسيكي لخلفية صالون سيزار",
+  "outline.webp":
     "تصميم راديو كاسيت رسمي لخلفية صالون سيزار للرجال",
-  "outlines 4.png": "تصميم أوراق نقدية دولار لخلفية صالون سيزار",
+  "outlines 4.webp": "تصميم أوراق نقدية دولار لخلفية صالون سيزار",
   "rtyt.png": "تصميم زهرة ورد حمراء لخلفية صالون سيزار",
-  "sad face.png": "تصميم وجه حزين رسمي لخلفية صالون سيزار",
+  "sad face.webp": "تصميم وجه حزين رسمي لخلفية صالون سيزار",
   "sdfdsf.png":
     "تصميم تنين ياباني لخلفية صالون سيزار الفنية",
-  "sdfsdf.png":
+  "sdfsdf.webp":
     "تصميم عمود صالون حلاقة كلاسيكي لخلفية صالون سيزار للرجال",
-  "sdsf.png": "تصميم مقص حلاقة مفتوح لخلفية صالون سيزار",
+  "sdsf.webp": "تصميم مقص حلاقة مفتوح لخلفية صالون سيزار",
   "Square.png": "تصميم إطار مربع كلاسيكي لخلفية صالون سيزار",
   "werw3.png":
     "تصميم زهرة ورد سوداء لخلفية صالون سيزار للرجال",
-  "X.png": "تصميم علامة X لخلفية صالون سيزار الرسمية",
+  "X.webp": "تصميم علامة X لخلفية صالون سيزار الرسمية",
 };
 
 function localizedAlt(key: string, fallback: string, language: Language) {

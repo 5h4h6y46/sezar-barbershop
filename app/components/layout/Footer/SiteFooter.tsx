@@ -48,9 +48,9 @@ export function SiteFooter() {
               <Image
                 alt={t.common.brand}
                 className="h-[58px] w-auto brightness-110"
-                height={1024}
-                src={withBasePath("/logo.png")}
-                width={1536}
+                height={256}
+                src={withBasePath("/logo.webp")}
+                width={303}
               />
             </Link>
             <p

@@ -29,7 +29,7 @@ export function DesktopHeroLayout({
       className={`relative isolate h-[100svh] min-[1025px]:min-h-[640px] w-full overflow-hidden border-b-2 border-white/25 bg-[#080808] bg-cover bg-center bg-no-repeat ${className}`}
       id={id}
       style={{
-        backgroundImage: `url("${withBasePath("/assets/hero-bg-1.png")}")`,
+        backgroundImage: `url("${withBasePath("/assets/hero-bg-1.webp")}")`,
       }}
     >
       <div
@@ -39,7 +39,7 @@ export function DesktopHeroLayout({
           <img
             aria-hidden="true"
             className="absolute -mt-[15%] -mr-[10%] h-auto w-[85%] object-cover opacity-80 mix-blend-color"
-            src={withBasePath("/assets/design/sezar/lkkl.png")}
+            src={withBasePath("/assets/design/sezar/lkkl.webp")}
             alt=""
           />
           <HeaderPortraitLine />

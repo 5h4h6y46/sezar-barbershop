@@ -220,10 +220,10 @@ export function SiteHeader() {
       onClick={closeMenus}
     >
       <Image
-        src={withBasePath("/logo.png")}
+        src={withBasePath("/logo.webp")}
         alt={t.common.brand}
-        width={1536}
-        height={1024}
+        width={303}
+        height={256}
         priority
         className="h-[52px] w-auto brightness-110 desktop-mode:h-[64px]"
       />
