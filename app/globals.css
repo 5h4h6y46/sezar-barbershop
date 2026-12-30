@@ -121,8 +121,15 @@ body {
   font-family: var(--font-titr-stencil), var(--font-anton), var(--font-vazirmatn), Tahoma, Arial, sans-serif;
 }
 
+/* TitrZebr is split into Arabic and Latin subsets; list the language's own
+   subset first so shared characters (spaces, digits, punctuation) resolve to
+   it and the other file is never downloaded unless the text really needs it. */
 .font-titr-zebr {
-  font-family: var(--font-titr-zebr), var(--font-vazirmatn), var(--font-cairo), Tahoma, Arial, sans-serif;
+  font-family: var(--font-titr-zebr-ar), var(--font-titr-zebr-lat), var(--font-vazirmatn), var(--font-cairo), Tahoma, Arial, sans-serif;
+}
+
+html[lang="en"] .font-titr-zebr {
+  font-family: var(--font-titr-zebr-lat), var(--font-titr-zebr-ar), var(--font-vazirmatn), var(--font-cairo), Tahoma, Arial, sans-serif;
 }
 
 /* Extra fonts from /font (registered in app/fonts.ts) */

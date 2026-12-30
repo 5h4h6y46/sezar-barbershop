@@ -1,8 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
-import { getPageTranslations } from "@/app/content/i18n";
-import { localizePage } from "@/app/content/i18n/localize";
 import {
   articleJsonLd,
   breadcrumbsJsonLd,
@@ -18,6 +15,10 @@ import { JsonLd } from "./JsonLd";
  * active language. Rendered once from the layout so it always matches the
  * visible page — Next.js keeps previously visited routes mounted (hidden), so
  * per-page JSON-LD would otherwise go stale and duplicate on navigation.
+ *
+ * `pages` arrive already localized for the root layout's language (see
+ * `RootDocument`), which keeps the translation dictionaries out of the client
+ * bundle.
  */
 export function PageJsonLd({
   pages,
@@ -26,14 +27,9 @@ export function PageJsonLd({
 }) {
   const { language } = useLanguage();
   const pathname = useRoutePathname();
-  const rawPage = pages[pathname];
+  const page = pages[pathname];
 
-  const page = useMemo(() => {
-    if (!rawPage || rawPage.kind === "home") return null;
-    return localizePage(rawPage, getPageTranslations(rawPage.key), language);
-  }, [rawPage, language]);
-
-  if (!page) return null;
+  if (!page || page.kind === "home") return null;
 
   return (
     <>

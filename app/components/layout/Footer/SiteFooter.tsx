@@ -48,9 +48,9 @@ export function SiteFooter() {
               <Image
                 alt={t.common.brand}
                 className="h-[58px] w-auto brightness-110"
-                height={256}
+                height={135}
                 src={withBasePath("/sezar-barbershop-logo.webp")}
-                width={303}
+                width={160}
               />
             </Link>
             <p

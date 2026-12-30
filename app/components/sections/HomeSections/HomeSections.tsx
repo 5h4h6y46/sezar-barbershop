@@ -1,13 +1,8 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useMemo } from "react";
 import Grainient from "@/components/Grainient";
 import { ui } from "@/app/content/ui";
-import {
-  localizeGalleryImages,
-  localizeRelated,
-} from "@/app/content/i18n/localize";
 import {
   CONTACT,
   type GalleryImage,
@@ -79,6 +74,9 @@ function RichText({ text }: { text: string }) {
   );
 }
 
+/** `galleryImages` and `articles` arrive already localized for the active
+ * language (see `HomeContent`), keeping translation dictionaries out of the
+ * client bundle. */
 export function HomeSections({
   galleryImages,
   articles,
@@ -94,18 +92,8 @@ export function HomeSections({
   const arrowHover = isEnglish
     ? "group-hover:translate-x-1"
     : "group-hover:-translate-x-1";
-  const featured = useMemo(
-    () =>
-      articles
-        .slice(0, 3)
-        .map((article) => localizeRelated(article, language)),
-    [articles, language],
-  );
-  const preview = useMemo(
-    () =>
-      localizeGalleryImages(galleryImages, "hairstyles", language).slice(0, 8),
-    [galleryImages, language],
-  );
+  const featured = articles;
+  const preview = galleryImages;
 
   useDocumentMetadata({
     title: home.pageTitle,

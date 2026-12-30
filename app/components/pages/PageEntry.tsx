@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { getPageTranslations } from "@/app/content/i18n";
+import { localizePage, localizeRelated } from "@/app/content/i18n/localize";
 import { pageMetadataForKey } from "@/app/content/seo";
 import { getPage, magazineArticles, relatedFor } from "@/app/content/site";
+import type { Language } from "@/app/content/types";
 import { PageRenderer } from "./PageRenderer";
 
 /**
@@ -12,20 +15,33 @@ export function pageMetadata(key: string): Metadata {
   return pageMetadataForKey(key, "fa");
 }
 
-export function PageEntry({ pageKey }: { pageKey: string }) {
-  const page = getPage(pageKey);
+/**
+ * Localizes the page content, related links and magazine list on the server
+ * so the (larger) translation dictionaries never ship to the browser.
+ */
+export function PageEntry({
+  pageKey,
+  language = "fa",
+}: {
+  pageKey: string;
+  language?: Language;
+}) {
+  const raw = getPage(pageKey);
+  const page = localizePage(raw, getPageTranslations(pageKey), language);
   const isArticle = page.kind === "article";
   const isMagazine = page.group === "magazine";
+  const articles =
+    page.kind === "magazine" || (isArticle && isMagazine)
+      ? magazineArticles().map((item) => localizeRelated(item, language))
+      : undefined;
 
   return (
     <PageRenderer
-      articles={
-        page.kind === "magazine" || (isArticle && isMagazine)
-          ? magazineArticles()
-          : undefined
-      }
+      articles={articles}
       page={page}
-      related={relatedFor(pageKey)}
+      related={relatedFor(pageKey).map((item) =>
+        localizeRelated(item, language),
+      )}
     />
   );
 }

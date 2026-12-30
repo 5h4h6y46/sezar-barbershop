@@ -63,8 +63,8 @@ export default async function LocalizedPage({
   if (!resolved) notFound();
 
   if (resolved.pageKey === "home") {
-    return <HomeContent />;
+    return <HomeContent language={resolved.lang} />;
   }
 
-  return <PageEntry pageKey={resolved.pageKey} />;
+  return <PageEntry language={resolved.lang} pageKey={resolved.pageKey} />;
 }

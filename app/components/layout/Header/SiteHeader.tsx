@@ -225,8 +225,8 @@ export function SiteHeader() {
       <Image
         src={withBasePath("/sezar-barbershop-logo.webp")}
         alt={t.common.brand}
-        width={303}
-        height={256}
+        width={160}
+        height={135}
         priority
         className="h-[52px] w-auto brightness-110 desktop-mode:h-[64px]"
       />

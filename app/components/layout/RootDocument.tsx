@@ -10,6 +10,8 @@ import { MotionProvider } from "../motion/MotionProvider";
 import { LanguageProvider } from "../providers/LanguageProvider";
 import { PageJsonLd } from "../seo/PageJsonLd";
 import { SiteJsonLd } from "../seo/SiteJsonLd";
+import { getPageTranslations } from "@/app/content/i18n";
+import { localizePage } from "@/app/content/i18n/localize";
 import { pages } from "@/app/content/site";
 import { ui } from "@/app/content/ui";
 import { SITE_URL, type Language, type SitePageData } from "@/app/content/types";
@@ -48,19 +50,29 @@ export function rootMetadata(language: Language): Metadata {
   };
 }
 
-// Only the fields needed for localized structured data are sent to the client
-// (text is resolved from the i18n registry, so body blocks/links are omitted).
-const jsonLdPages: Record<string, SitePageData> = Object.fromEntries(
-  Object.values(pages).map((page) => [
-    page.path,
-    {
-      ...page,
-      blocks: [],
-      links: [],
-      images: page.images.slice(0, 4),
-    },
-  ]),
-);
+// Only the fields needed for structured data are sent to the client, already
+// localized for the layout's language (body blocks/links are omitted) so the
+// translation dictionaries stay out of the client bundle.
+function localizedJsonLdPages(language: Language): Record<string, SitePageData> {
+  return Object.fromEntries(
+    Object.values(pages).map((raw) => {
+      const page = localizePage(
+        raw,
+        getPageTranslations(raw.key),
+        language,
+      );
+      return [
+        page.path,
+        {
+          ...page,
+          blocks: [],
+          links: [],
+          images: page.images.slice(0, 4),
+        },
+      ];
+    }),
+  );
+}
 
 /**
  * Document shell shared by every language root layout. The language is fixed
@@ -95,7 +107,7 @@ export function RootDocument({
             <MobileContactBar />
             <BackToTop />
             <SiteJsonLd />
-            <PageJsonLd pages={jsonLdPages} />
+            <PageJsonLd pages={localizedJsonLdPages(language)} />
           </MotionProvider>
         </LanguageProvider>
       </body>

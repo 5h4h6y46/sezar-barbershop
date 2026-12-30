@@ -126,7 +126,9 @@ export function HeroMobile() {
             alt=""
             aria-hidden="true"
             className={`mt-[clamp(8px,1.6svh,12px)] mb-0 mr-auto block h-auto w-[clamp(104px,32vw,170px)] opacity-95 [@media(max-height:599px)_and_(min-width:480px)]:mt-2 [@media(max-height:599px)_and_(min-width:480px)]:w-[clamp(90px,16vw,130px)] [@media(max-height:700px)]:mt-1.5 ${styles.tpBrush}`}
+            height={90}
             src={withBasePath("/assets/design/red-brush.svg")}
+            width={640}
           />
         </div>
 

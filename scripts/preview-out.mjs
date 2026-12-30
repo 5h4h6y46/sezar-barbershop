@@ -9,10 +9,11 @@
  *   NEXT_PUBLIC_BASE_PATH  sub-path the site was built for (e.g. /sezar-barbershop)
  *   PORT                   port to listen on (default 4000)
  */
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(root, "out");
@@ -99,6 +100,29 @@ function resolveFile(rawUrl) {
   return null;
 }
 
+// GitHub Pages gzip-compresses text responses; mirror that so local Lighthouse
+// runs reflect real transfer sizes. Compressed bodies are cached per file+mtime.
+const COMPRESSIBLE = new Set([
+  ".html",
+  ".txt",
+  ".js",
+  ".mjs",
+  ".css",
+  ".json",
+  ".xml",
+  ".svg",
+]);
+const gzipCache = new Map();
+function compressed(file, stats) {
+  const hit = gzipCache.get(file);
+  if (hit && hit.mtimeMs === stats.mtimeMs && hit.size === stats.size) {
+    return hit.body;
+  }
+  const body = gzipSync(readFileSync(file), { level: 9 });
+  gzipCache.set(file, { mtimeMs: stats.mtimeMs, size: stats.size, body });
+  return body;
+}
+
 createServer((req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
@@ -116,12 +140,26 @@ createServer((req, res) => {
     return;
   }
 
-  const type =
-    MIME[path.extname(file).toLowerCase()] || "application/octet-stream";
-  res.writeHead(200, {
+  const ext = path.extname(file).toLowerCase();
+  const type = MIME[ext] || "application/octet-stream";
+  // GitHub Pages serves every file with `Cache-Control: max-age=600`.
+  const headers = {
     "Content-Type": type,
-    "Cache-Control": "no-cache",
-  });
+    "Cache-Control": "public, max-age=600",
+    "Vary": "Accept-Encoding",
+  };
+  const stats = statSync(file);
+  const gzip = COMPRESSIBLE.has(ext) && /\bgzip\b/.test(String(req.headers["accept-encoding"] || ""));
+  if (gzip) {
+    const body = compressed(file, stats);
+    headers["Content-Encoding"] = "gzip";
+    headers["Content-Length"] = body.length;
+    res.writeHead(200, headers);
+    res.end(req.method === "HEAD" ? undefined : body);
+    return;
+  }
+  headers["Content-Length"] = stats.size;
+  res.writeHead(200, headers);
   if (req.method === "HEAD") {
     res.end();
     return;

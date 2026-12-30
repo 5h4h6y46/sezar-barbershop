@@ -5,8 +5,6 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ui, type UiCopy } from "@/app/content/ui";
 import Grainient from "@/components/Grainient";
 import { withBasePath } from "@/lib/site-paths";
-import { getPageTranslations } from "@/app/content/i18n";
-import { localizePage, localizeRelated } from "@/app/content/i18n/localize";
 import {
   CONTACT,
   shortTitle,
@@ -1430,18 +1428,12 @@ export function PageRenderer({
 }) {
   const { language } = useLanguage();
   const t = ui[language];
-  const localizedPage = useMemo(
-    () => localizePage(page, getPageTranslations(page.key), language),
-    [page, language],
-  );
-  const localizedRelated = useMemo(
-    () => related.map((item) => localizeRelated(item, language)),
-    [related, language],
-  );
-  const localizedArticles = useMemo(
-    () => (articles ?? []).map((item) => localizeRelated(item, language)),
-    [articles, language],
-  );
+  // `page`, `related` and `articles` are localized on the server (PageEntry)
+  // for the active language so translation dictionaries stay out of the
+  // client bundle.
+  const localizedPage = page;
+  const localizedRelated = related;
+  const localizedArticles = articles ?? [];
 
   const documentTitle =
     language === "fa" && page.key !== "hair-transplant-ar"

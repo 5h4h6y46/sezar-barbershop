@@ -6,6 +6,12 @@ import './NeonText.css';
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
+/**
+ * Continuous sign animation (flicker, plasma drift, intro) is time-based, so
+ * rendering at 30fps keeps the same timing and look while halving GPU work.
+ */
+const FRAME_INTERVAL = 1000 / 30;
+
 const splitGraphemes = text => {
   if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
     return Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text), part => part.segment);
@@ -2263,6 +2269,12 @@ const createSign = (canvas, first, onFail) => {
       if (alive) frame = requestAnimationFrame(tick);
       return;
     }
+    // Cap the draw rate; `advance` consumes the elapsed time, so animation
+    // beats and the intro keep their original timing.
+    if (last && now - last < FRAME_INTERVAL - 4) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     const dt = last ? Math.min((now - last) / 1000, 0.1) : 0.016;
     last = now;
     time += dt;
@@ -2274,7 +2286,10 @@ const createSign = (canvas, first, onFail) => {
   }
 
   const resize = () => {
-    let ratio = Math.min(look.dpr || window.devicePixelRatio || 1, 2);
+    // The sign is a soft glow, so rendering past 1.25x CSS pixels is nearly
+    // invisible once the blur and grain passes run, but it multiplies the
+    // fragment work of every pass. Cap the pixel ratio to keep phones smooth.
+    let ratio = Math.min(look.dpr || window.devicePixelRatio || 1, 1.25);
     // Cap the framebuffer size so large signs stay smooth on phone GPUs.
     const budget = 2.6e6;
     const pixels = canvas.clientWidth * canvas.clientHeight * ratio * ratio;

@@ -8,6 +8,7 @@
     "postbuild": "node scripts/normalize-export-segments.mjs && node scripts/generate-legacy-redirects.mjs",
     "preview": "node scripts/preview-out.mjs",
     "optimize:hero": "node scripts/optimize-hero.mjs",
+    "optimize:fonts": "node scripts/subset-fonts.mjs",
     "lint": "eslint"
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "subset-font": "^2.10.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
