@@ -5,8 +5,6 @@ import { SITE_URL } from "../content/types";
 // Required for Route Handlers when `output: "export"` is enabled.
 export const dynamic = "force-static";
 
-const XHTML_NS = "http://www.w3.org/1999/xhtml";
-
 /** Publication/update date of a route, or null when none is recorded. */
 function lastModifiedFor(key: string, date: string | null): string | null {
   return date ?? pages[key]?.date ?? null;
@@ -22,13 +20,13 @@ function escapeXml(value: string): string {
 }
 
 /**
- * XML sitemap with localized hreflang alternates.
+ * Plain XML sitemap listing every URL in every language.
  *
- * Built by hand instead of with the `app/sitemap.ts` metadata route because
- * Next.js emits `<xhtml:link>` right after `<loc>`, before `<lastmod>`, which
- * violates the sitemap schema sequence (`loc`, `lastmod`, `changefreq`,
- * `priority`, then extension elements). Here every `<url>` keeps that order.
- * `changefreq`/`priority` are omitted because Google ignores both.
+ * Intentionally minimal (only `<loc>` and optional `<lastmod>`) so every
+ * sitemap parser accepts it. Language alternates are declared in each page's
+ * HTML `<link rel="alternate" hreflang>` tags, which Google treats as
+ * equivalent to sitemap alternates (using both has no extra benefit).
+ * `changefreq` and `priority` are omitted because Google ignores them.
  */
 export function GET() {
   // Newest real content date across the site; used for the home page instead
@@ -40,49 +38,30 @@ export function GET() {
     return !latest || Date.parse(date) > Date.parse(latest) ? date : latest;
   }, null);
 
-  const blocks: string[] = [];
+  const lines: string[] = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ];
 
   for (const route of routes) {
     const isHome = route.path === "/";
     const date =
       lastModifiedFor(route.key, route.date ?? null) ??
       (isHome ? latestDate : null);
-
-    // Every language version is listed with reciprocal hreflang alternates
-    // (including x-default -> Farsi), matching the page metadata.
-    const languages: Record<string, string> = {};
-    for (const language of LANGUAGES) {
-      languages[language] = `${SITE_URL}${localizedPath(route.path, language)}`;
-    }
-    languages["x-default"] = `${SITE_URL}${localizedPath(route.path, "fa")}`;
+    const lastmod = date ? new Date(date).toISOString().slice(0, 10) : null;
 
     for (const language of LANGUAGES) {
-      const lines = [
-        "  <url>",
-        `    <loc>${escapeXml(languages[language])}</loc>`,
-      ];
-      if (date) {
-        lines.push(`    <lastmod>${new Date(date).toISOString()}</lastmod>`);
-      }
-      for (const [code, href] of Object.entries(languages)) {
-        lines.push(
-          `    <xhtml:link rel="alternate" hreflang="${code}" href="${escapeXml(href)}" />`,
-        );
-      }
+      const url = `${SITE_URL}${localizedPath(route.path, language)}`;
+      lines.push("  <url>");
+      lines.push(`    <loc>${escapeXml(url)}</loc>`);
+      if (lastmod) lines.push(`    <lastmod>${lastmod}</lastmod>`);
       lines.push("  </url>");
-      blocks.push(lines.join("\n"));
     }
   }
 
-  const xml = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="${XHTML_NS}">`,
-    ...blocks,
-    "</urlset>",
-    "",
-  ].join("\n");
+  lines.push("</urlset>", "");
 
-  return new Response(xml, {
+  return new Response(lines.join("\n"), {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
     },
