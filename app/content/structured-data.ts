@@ -1,3 +1,4 @@
+import { localizedPath } from "@/lib/locale";
 import { ui } from "./ui";
 import {
   CONTACT,
@@ -22,11 +23,13 @@ const groupLinks: Record<
 };
 
 const barbershopId = `${SITE_URL}/#barbershop`;
-const websiteId = `${SITE_URL}/#website`;
 
 /** Site-wide LocalBusiness + WebSite structured data in the given language. */
 export function siteJsonLd(language: Language = "fa") {
   const { seo, home } = ui[language];
+  const homeUrl = absolute(localizedPath("/", language));
+  const kishUrl = absolute(localizedPath("/kish", language));
+  const websiteId = `${homeUrl}#website`;
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -35,7 +38,7 @@ export function siteJsonLd(language: Language = "fa") {
         "@id": barbershopId,
         name: seo.siteName,
         alternateName: "Sezar Men's Barbershop",
-        url: SITE_URL,
+        url: `${SITE_URL}/`,
         logo: absolute("/sezar-barbershop-logo.webp"),
         image: absolute("/sezar-barbershop-logo.webp"),
         description: home.pageDescription,
@@ -83,7 +86,7 @@ export function siteJsonLd(language: Language = "fa") {
           "@type": "HairSalon",
           "@id": `${SITE_URL}/kish#branch`,
           name: seo.kishBranch,
-          url: absolute("/kish"),
+          url: kishUrl,
           telephone: CONTACT.kishPhone,
           address: {
             "@type": "PostalAddress",
@@ -112,7 +115,7 @@ export function siteJsonLd(language: Language = "fa") {
       {
         "@type": "WebSite",
         "@id": websiteId,
-        url: SITE_URL,
+        url: homeUrl,
         name: seo.siteName,
         inLanguage: seo.inLanguage,
         publisher: { "@id": barbershopId },
@@ -130,8 +133,10 @@ export function breadcrumbsJsonLd(
   language: Language = "fa",
 ) {
   const { nav, groups } = ui[language];
+  const localized = (path: string) =>
+    absolute(localizedPath(path, language));
   const items: { name: string; item: string }[] = [
-    { name: nav.home, item: absolute("/") },
+    { name: nav.home, item: localized("/") },
   ];
   const group = groupLinks[page.group];
   const groupLabel = group ? groups[group.labelKey] : undefined;
@@ -143,10 +148,10 @@ export function breadcrumbsJsonLd(
   ) {
     items.push({
       name: groupLabel,
-      item: absolute(group.href.split("#")[0] || "/"),
+      item: localized(group.href.split("#")[0] || "/"),
     });
   }
-  items.push({ name: shortTitle(page.h1), item: absolute(page.path) });
+  items.push({ name: shortTitle(page.h1), item: localized(page.path) });
 
   return {
     "@context": "https://schema.org",
@@ -166,7 +171,7 @@ export function breadcrumbsJsonLd(
  */
 export function articleJsonLd(page: SitePageData, language: Language = "fa") {
   const { seo, groups, common } = ui[language];
-  const url = absolute(page.path);
+  const url = absolute(localizedPath(page.path, language));
   return {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -191,17 +196,18 @@ export function articleJsonLd(page: SitePageData, language: Language = "fa") {
  */
 export function profileJsonLd(page: SitePageData, language: Language = "fa") {
   const { seo } = ui[language];
+  const url = absolute(localizedPath(page.path, language));
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
-    url: absolute(page.path),
+    url,
     mainEntity: {
       "@type": "Person",
-      "@id": `${SITE_URL}/about#person`,
+      "@id": `${absolute(localizedPath("/about", language))}#person`,
       name: seo.personName,
       alternateName: seo.personAlternateName,
       jobTitle: seo.jobTitle,
-      url: absolute(page.path),
+      url,
       image: page.images[0] ? absolute(page.images[0].src) : undefined,
       worksFor: { "@id": barbershopId },
     },

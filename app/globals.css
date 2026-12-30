@@ -263,7 +263,7 @@ body {
   background-size: 836px auto;
 }
 
-/* URLs are injected by `app/layout.tsx` so they honor the deploy base path. */
+/* URLs are injected on <html> by `components/layout/documentFonts.ts` so they honor the deploy base path. */
 .site-bg-2 {
   background-image: var(--site-bg-2-image);
 }

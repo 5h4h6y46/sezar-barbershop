@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { LANGUAGES, localizedPath } from "@/lib/locale";
 import { pages, routes } from "./content/site";
 import { SITE_URL } from "./content/types";
 
@@ -28,28 +29,45 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return !latest || Date.parse(date) > Date.parse(latest) ? date : latest;
   }, null);
 
-  return routes.map((route) => {
+  const entries: MetadataRoute.Sitemap = [];
+
+  for (const route of routes) {
     const isHome = route.path === "/";
     const isArticle = route.kind === "article" && route.group === "magazine";
-    // `trailingSlash: true` - the trailing-slash form is the canonical URL.
-    const url = `${SITE_URL}${isHome ? "/" : `${route.path}/`}`;
-    const date = lastModifiedFor(route.key, route.date ?? null) ?? (isHome ? latestDate : null);
+    const date =
+      lastModifiedFor(route.key, route.date ?? null) ??
+      (isHome ? latestDate : null);
+    const changeFrequency = isHome
+      ? "weekly"
+      : isArticle
+        ? "monthly"
+        : route.group === "magazine"
+          ? "weekly"
+          : "monthly";
+    const priority = isHome
+      ? 1
+      : isArticle
+        ? 0.65
+        : (priorityByGroup[route.group] ?? 0.6);
 
-    return {
-      url,
-      ...(date ? { lastModified: new Date(date) } : {}),
-      changeFrequency: isHome
-        ? "weekly"
-        : isArticle
-          ? "monthly"
-          : route.group === "magazine"
-            ? "weekly"
-            : "monthly",
-      priority: isHome
-        ? 1
-        : isArticle
-          ? 0.65
-          : (priorityByGroup[route.group] ?? 0.6),
-    };
-  });
+    // Every language version is listed with reciprocal hreflang alternates
+    // (including x-default -> Farsi), matching the page metadata.
+    const languages: Record<string, string> = {};
+    for (const language of LANGUAGES) {
+      languages[language] = `${SITE_URL}${localizedPath(route.path, language)}`;
+    }
+    languages["x-default"] = `${SITE_URL}${localizedPath(route.path, "fa")}`;
+
+    for (const language of LANGUAGES) {
+      entries.push({
+        url: `${SITE_URL}${localizedPath(route.path, language)}`,
+        ...(date ? { lastModified: new Date(date) } : {}),
+        changeFrequency,
+        priority,
+        alternates: { languages },
+      });
+    }
+  }
+
+  return entries;
 }

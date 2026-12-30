@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { ui } from "@/app/content/ui";
 import { CONTACT } from "@/app/content/types";
 import { withBasePath } from "@/lib/site-paths";
 import { Reveal } from "../../motion/Reveal";
 import { StaggerGroup, StaggerItem } from "../../motion/Stagger";
 import { useLanguage } from "../../providers/LanguageProvider";
+import { LocalizedLink as Link } from "../../providers/LocalizedLink";
 
 const headingClass =
   "mb-4 flex items-center gap-2.5 text-[12.5px] font-extrabold text-white";

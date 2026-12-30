@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "motion/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ui, type UiCopy } from "@/app/content/ui";
@@ -30,6 +29,7 @@ import { MotionLink } from "../motion/MotionLink";
 import { Reveal } from "../motion/Reveal";
 import { StaggerGroup } from "../motion/Stagger";
 import { useLanguage, type Language } from "../providers/LanguageProvider";
+import { LocalizedLink as Link } from "../providers/LocalizedLink";
 import { useDocumentMetadata } from "../providers/useDocumentMetadata";
 import { HomeBackground } from "../sections/HomeBackground/HomeBackground";
 import { NeonSign } from "../ui/NeonText/NeonSign";

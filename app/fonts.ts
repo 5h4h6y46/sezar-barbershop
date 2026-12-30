@@ -313,7 +313,7 @@ const streetToxic = localFont({
   adjustFontFallback: false,
 });
 
-/** All extra font CSS variables — applied to <html> in app/layout.tsx. */
+/** All extra font CSS variables — applied to <html> by `layout/documentFonts.ts`. */
 export const fontVariables = [
   againstMyself.variable,
   amiri.variable,

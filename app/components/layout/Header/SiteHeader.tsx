@@ -6,8 +6,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { ui } from "@/app/content/ui";
 import { EASE_OUT } from "@/lib/animations";
+import { localizedPath } from "@/lib/locale";
 import { withBasePath } from "@/lib/site-paths";
 import { useLanguage, type Language } from "../../providers/LanguageProvider";
+import { LocalizedLink } from "../../providers/LocalizedLink";
 import { useRoutePathname } from "../../providers/useRoutePathname";
 
 const languages: { code: Language; label: string }[] = [
@@ -31,7 +33,9 @@ export function HeaderPortraitLine() {
 }
 
 export function SiteHeader() {
-  const { language, setLanguage } = useLanguage();
+  const { language } = useLanguage();
+  // Locale-stripped route path, so each language option links to the same
+  // page in that language (`/en/about/`, `/ar/about/`, `/about/`).
   const pathname = useRoutePathname();
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -190,21 +194,20 @@ export function SiteHeader() {
             transition={{ duration: 0.18, ease: EASE_OUT }}
           >
             {languages.map((option) => (
-              <button
+              <Link
                 aria-checked={language === option.code}
                 className={`block w-full px-3 py-2 text-[12px] transition-colors hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none ${
                   language === "en" ? "text-left" : "text-right"
                 } ${language === option.code ? "text-[#d3b789]" : "text-white/85"}`}
+                href={localizedPath(pathname, option.code)}
+                hrefLang={option.code}
                 key={option.code}
-                onClick={() => {
-                  setLanguage(option.code);
-                  setLanguageMenuOpen(false);
-                }}
+                lang={option.code}
+                onClick={() => setLanguageMenuOpen(false)}
                 role="menuitemradio"
-                type="button"
               >
                 {option.label}
-              </button>
+              </Link>
             ))}
           </motion.div>
         )}
@@ -213,7 +216,7 @@ export function SiteHeader() {
   );
 
   const logo = (
-    <Link
+    <LocalizedLink
       className="flex shrink-0 items-center transition-transform duration-300 hover:scale-[1.03]"
       href="/"
       aria-label={t.common.brand}
@@ -227,7 +230,7 @@ export function SiteHeader() {
         priority
         className="h-[52px] w-auto brightness-110 desktop-mode:h-[64px]"
       />
-    </Link>
+    </LocalizedLink>
   );
 
   const desktopNavigation = (
@@ -238,7 +241,7 @@ export function SiteHeader() {
       }`}
     >
       {navItems.map((item) => (
-        <Link
+        <LocalizedLink
           aria-current={item.match ? "page" : undefined}
           className={`${navigationLinkClass} ${item.match ? activeLinkClass : ""}`}
           href={item.href}
@@ -246,7 +249,7 @@ export function SiteHeader() {
           onClick={closeMenus}
         >
           {item.label}
-        </Link>
+        </LocalizedLink>
       ))}
     </nav>
   );
@@ -297,7 +300,7 @@ export function SiteHeader() {
           transition={{ duration: 0.24, ease: EASE_OUT }}
         >
           {navItems.map((item) => (
-            <Link
+            <LocalizedLink
               aria-current={item.match ? "page" : undefined}
               className={`flex min-h-[52px] items-center justify-between gap-4 border-b border-white/10 px-2 text-[15px] font-bold transition-colors last:border-b-0 focus-visible:bg-white/[0.06] focus-visible:text-white ${
                 item.match
@@ -325,7 +328,7 @@ export function SiteHeader() {
               >
                 ↗
               </span>
-            </Link>
+            </LocalizedLink>
           ))}
         </motion.nav>
       )}
@@ -346,7 +349,7 @@ export function SiteHeader() {
         {desktopNavigation}
         <div className="flex items-center gap-2 desktop-mode:gap-3">
           {languagePicker}
-          <Link
+          <LocalizedLink
             className="group hidden min-h-[42px] min-w-[132px] shrink-0 items-center justify-center gap-2 whitespace-nowrap bg-[#c8101e] px-[15px] text-[12px] font-bold text-white transition-all hover:bg-[#a20d18] hover:shadow-[0_10px_30px_rgba(200,16,30,0.22)] desktop-mode:inline-flex"
             href="/booking"
             onClick={closeMenus}
@@ -358,7 +361,7 @@ export function SiteHeader() {
             >
               ↗
             </span>
-          </Link>
+          </LocalizedLink>
           {mobileMenuButton}
         </div>
       </div>

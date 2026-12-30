@@ -29,6 +29,9 @@ const nextConfig: NextConfig = {
   // with `output: "export"`.
   experimental: {
     agentFeedback: true,
+    // The site uses multiple root layouts (`app/(fa)` and `app/[lang]`), so
+    // there is no single root `not-found.tsx` to compose a 404 from.
+    globalNotFound: true,
   },
   turbopack: {
     rules: {

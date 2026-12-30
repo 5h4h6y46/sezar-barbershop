@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useLanguage, type Language } from "@/app/components/providers/LanguageProvider";
+import { LocalizedLink as Link } from "@/app/components/providers/LocalizedLink";
 import { useDocumentMetadata } from "@/app/components/providers/useDocumentMetadata";
 import { ui } from "@/app/content/ui";
-import { HomeBackground } from "./components/sections/HomeBackground/HomeBackground";
+import { HomeBackground } from "../sections/HomeBackground/HomeBackground";
 
 const copy: Record<
   Language,

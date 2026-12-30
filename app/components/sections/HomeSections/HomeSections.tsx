@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "motion/react";
 import { useMemo } from "react";
 import Grainient from "@/components/Grainient";
@@ -27,6 +26,7 @@ import { MotionLink } from "../../motion/MotionLink";
 import { Reveal } from "../../motion/Reveal";
 import { StaggerGroup } from "../../motion/Stagger";
 import { useLanguage } from "../../providers/LanguageProvider";
+import { LocalizedLink as Link } from "../../providers/LocalizedLink";
 import { useDocumentMetadata } from "../../providers/useDocumentMetadata";
 import {
   NeonSign,
