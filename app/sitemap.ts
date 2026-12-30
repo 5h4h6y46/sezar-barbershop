@@ -13,26 +13,31 @@ const priorityByGroup: Record<string, number> = {
   branches: 0.7,
 };
 
-function lastModifiedFor(key: string, date: string | null, fallback: string) {
-  if (date) return new Date(date);
-  const page = pages[key];
-  const linkDate = page?.date ?? null;
-  if (linkDate) return new Date(linkDate);
-  return new Date(fallback);
+/** Publication/update date of a route, or null when none is recorded. */
+function lastModifiedFor(key: string, date: string | null): string | null {
+  return date ?? pages[key]?.date ?? null;
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const fallback = new Date().toISOString();
+  // Newest real content date across the site; used for the home page instead
+  // of the build timestamp. A lastmod that changes on every deploy (even when
+  // nothing changed) is ignored by Google, so unknown dates are omitted.
+  const latestDate = routes.reduce<string | null>((latest, route) => {
+    const date = lastModifiedFor(route.key, route.date ?? null);
+    if (!date) return latest;
+    return !latest || Date.parse(date) > Date.parse(latest) ? date : latest;
+  }, null);
 
   return routes.map((route) => {
     const isHome = route.path === "/";
     const isArticle = route.kind === "article" && route.group === "magazine";
     // `trailingSlash: true` - the trailing-slash form is the canonical URL.
     const url = `${SITE_URL}${isHome ? "/" : `${route.path}/`}`;
+    const date = lastModifiedFor(route.key, route.date ?? null) ?? (isHome ? latestDate : null);
 
     return {
       url,
-      lastModified: lastModifiedFor(route.key, route.date ?? null, fallback),
+      ...(date ? { lastModified: new Date(date) } : {}),
       changeFrequency: isHome
         ? "weekly"
         : isArticle

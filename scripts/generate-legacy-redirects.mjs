@@ -20,8 +20,10 @@ const rawBasePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? "")
   .trim()
   .replace(/\/+$/, "");
 const basePath = rawBasePath ? `/${rawBasePath.replace(/^\/+/, "")}` : "";
+// Fallback mirrors `SITE_URL` in app/content/types.ts (GitHub Pages URL).
 const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.sezarbarber.ir"
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://5h4h6y46.github.io/sezar-barbershop"
 ).replace(/\/+$/, "");
 // `NEXT_PUBLIC_SITE_URL` normally already ends with the base path (e.g. the
 // GitHub Pages `base_url` output), but tolerate an origin-only value too.

@@ -58,6 +58,13 @@ const titrZebr = localFont({
   adjustFontFallback: false,
 });
 
+// Optional Google Search Console verification token. Set the repository
+// variable `GOOGLE_SITE_VERIFICATION` (Settings -> Secrets and variables ->
+// Actions -> Variables) to the "content" value Search Console gives for the
+// HTML-tag verification method; the deploy workflow passes it to the build.
+const googleSiteVerification =
+  process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined;
+
 // Server-rendered defaults are in Farsi (the default language); non-Farsi
 // metadata is applied on the client by `useDocumentMetadata`.
 export const metadata: Metadata = {
@@ -73,6 +80,9 @@ export const metadata: Metadata = {
     locale: ui.fa.seo.ogLocale,
     siteName: ui.fa.seo.siteName,
   },
+  ...(googleSiteVerification
+    ? { verification: { google: googleSiteVerification } }
+    : {}),
 };
 
 // Tileable page backgrounds are public files referenced from `globals.css`.

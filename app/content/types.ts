@@ -76,8 +76,19 @@ export type RelatedItem = {
   kind: PageKind;
 };
 
+/**
+ * Public origin + base path the site is served from.
+ *
+ * The deploy workflow passes the GitHub Pages `base_url`
+ * (`https://<user>.github.io/<repo>`) so canonicals, the sitemap, robots.txt
+ * and structured data all point at the live GitHub Pages URLs. The fallback
+ * matches that deployment so a build without the env var can never publish
+ * `www.sezarbarber.ir` URLs (the custom domain is not connected yet). Update
+ * the fallback when the custom domain goes live.
+ */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.sezarbarber.ir"
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://5h4h6y46.github.io/sezar-barbershop"
 ).replace(/\/+$/, "");
 
 export const CONTACT = {
